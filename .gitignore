@@ -114,5 +114,6 @@ backend/uploadedcontent/
 backend/vector_store/ 
 
 # Database files
-*.duckdb
 *.duckdb.wal
+# Allow the main demo database but exclude others
+!backend/zeroetl.duckdb
