@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talk2Data Maintenance Guide</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 20px;
+            background-color: #f8f9fa;
+            color: #212529;
+        }
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            max-width: 900px;
+            margin: auto;
+        }
+        h1, h2, h3 {
+            color: #495057; /* Dark Gray */
+        }
+        h1 {
+            border-bottom: 2px solid #6c757d; /* Medium Gray */
+            padding-bottom: 10px;
+            text-align: center;
+            color: #343a40; /* Darker Gray */
+        }
+        h2 {
+            margin-top: 30px;
+            border-bottom: 1px solid #dee2e6; /* Light Gray */
+            padding-bottom: 5px;
+        }
+        code {
+            background-color: #e9ecef; /* Lighter Gray */
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            color: #e83e8c; /* Pink */
+        }
+        pre {
+            background-color: #343a40; /* Dark Gray */
+            color: #f8f9fa; /* Light Gray */
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Courier New', monospace;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .path {
+            font-style: italic;
+            color: #28a745; /* Green */
+            background-color: #e9ecef;
+            padding: 1px 4px;
+            border-radius: 3px;
+        }
+        .note {
+            background-color: #fff3cd;
+            border-left: 5px solid #ffeeba;
+            padding: 10px 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        .important {
+            background-color: #f8d7da;
+            border-left: 5px solid #f5c6cb;
+            padding: 10px 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        ul {
+            list-style-type: square;
+            margin-left: 20px;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            margin-bottom: 15px;
+        }
+        th, td {
+            border: 1px solid #dee2e6;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #e9ecef;
+        }
+        .section { border-top: 1px solid #ddd; padding-top: 15px; margin-top: 20px; }
+        .warning { color: #d9534f; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Talk2Data Maintenance Guide</h1>
+
+        <p>This guide provides information on maintaining the Talk2Data application after deployment.</p>
+
+        <div class="section">
+            <h2>Models Used</h2>
+            <p>Talk2Data utilizes several types of models:</p>
+            <ul>
+                <li>
+                    <strong>Large Language Models (LLMs):</strong> Used for chat generation, summarization, and chart data generation. Configurable via the <code>LLMFactory</code> and environment variables/API requests.
+                    <ul>
+                        <li><strong>Default Provider/Model:</strong> Ollama / gemma3:4b (Configurable via environment variables <code>LLM_PROVIDER</code>, <code>OLLAMA_MODEL</code>, <code>OPENAI_MODEL</code>, <code>PERPLEXITY_MODEL</code>)</li>
+                        <li><strong>Supported Providers:</strong> Ollama (local), OpenAI, Perplexity.</li>
+                        <li><strong>Configuration:</strong> See <code>backend/config/config.py</code> and <code>backend/services/</code>. API keys are required for OpenAI and Perplexity.</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Embedding Models:</strong> Used for generating vector representations of document chunks for RAG.
+                    <ul>
+                        <li><strong>Multi-Model Strategy (Default):</strong> Uses different SentenceTransformer models based on file type (see <code>backend/preprocessv2.py</code> -> <code>get_embedding_model_for_filetype</code>). Examples:
+                            <ul>
+                                <li>Text/Docs/Code: <code>sentence-transformers/all-mpnet-base-v2</code></li>
+                                <li>Spreadsheets: <code>intfloat/e5-small-v2</code></li>
+                                <li>Images: <code>google/vit-base-patch16-224</code></li>
+                                <li>Other: <code>sentence-transformers/all-MiniLM-L6-v2</code></li>
+                            </ul>
+                        </li>
+        <h2>1. Application Overview</h2>
+        <p>Talk2Data is a web-based chat application that allows users to interact with a Large Language Model (LLM). Its core feature is Retrieval-Augmented Generation (RAG), enabling the LLM to answer questions based on a specific set of documents provided to the application. The application is containerized using Docker for consistent deployment.</p>
+
+        <h2>2. Architecture</h2>
+        <p>The application follows a two-container architecture defined in <code class="path">deployment/docker-compose.yml</code>:</p>
+        <ul>
+            <li><strong>Frontend Container (<code>talk2data-frontend</code>):</strong>
+                <ul>
+                    <li>Serves the static web interface built with React (using Vite).</li>
+                    <li>Uses Nginx as the web server.</li>
+                    <li>Built using <code class="path">deployment/frontend.Dockerfile</code>.</li>
+                    <li>Communicates with the backend API.</li>
+                </ul>
+            </li>
+            <li><strong>Backend Container (<code>talk2data-backend</code>):</strong>
+                <ul>
+                    <li>Provides the core application logic via a FastAPI (Python) API.</li>
+                    <li>Handles user requests from the frontend.</li>
+                    <li>Manages the RAG process (document loading, indexing, retrieval).</li>
+                    <li><strong>Uses multi-model embeddings:</strong> Selects different embedding models based on file type (e.g., text models for .docx, ViT for .jpg) via <code class="path">backend/preprocessv2.py</code>.</li>
+                    <li><strong>Integrates Ollama directly:</strong> Runs the Ollama LLM server internally.</li>
+                    <li>Interacts with the Ollama API (<code>http://localhost:11434</code> within the container).</li>
+                    <li>Built using <code class="path">deployment/backend.Dockerfile</code>.</li>
+                    <li>Requires various system dependencies (e.g., Tesseract for OCR, Poppler for PDF processing).</li>
+                </ul>
+            </li>
+            <li><strong>Network (<code>talk2data-network</code>):</strong> A Docker bridge network enabling communication between the containers (though direct backend-frontend communication primarily happens via the host's port mapping).</li>
+            <li><strong>Volume (<code>ollama-data</code>):</strong> A Docker named volume used to persist downloaded Ollama models, mounted at <code class="path">/root/.ollama</code> within the backend container.</li>
+        </ul>
+        <p><strong>Communication Flow:</strong> User Browser -> Nginx (Frontend Container Port 80) -> React App -> Host Port 8000 -> FastAPI API (Backend Container Port 8000) -> Ollama (Backend Container Port 11434).</p>
+
+        <h2>3. Codebase & Directory Structure</h2>
+        <pre>
+        talk2data/
+        ├── backend/            # Python FastAPI application, RAG logic, services
+        │   ├── services/       # Core application services (e.g., chat, RAG)
+        │   ├── config/         # Configuration loading
+        │   ├── docs4rag/       # Default location for source documents (mounted volume)
+        │   ├── vector_store/   # Default location for vector index (mounted volume)
+        │   ├── chathistory/    # Location for chat history (mounted volume)
+        │   ├── logs/           # Application logs (mounted volume)
+        │   ├── uploadedcontent/# Uploaded content (mounted volume)
+        │   ├── main.py         # FastAPI application entry point
+        │   └── requirements.txt# Python dependencies
+        ├── frontend/           # React Vite application
+        │   ├── src/
+        │   │   ├── components/ # React components
+        │   │   ├── services/   # API interaction logic
+        │   │   └── App.jsx     # Main application component
+        │   ├── public/         # Static assets
+        │   └── package.json    # Node.js dependencies
+        ├── deployment/         # Dockerfiles, compose file, scripts, guides
+        │   ├── backend.Dockerfile
+        │   ├── frontend.Dockerfile
+        │   ├── docker-compose.yml
+        │   ├── nginx.conf
+        │   ├── start_backend.sh # Entrypoint script for backend container
+        │   ├── logrotate.conf
+        │   ├── start.ps1       # Start script for Docker Desktop
+        │   ├── stop.ps1        # Stop script for Docker Desktop
+        │   ├── start-k8s.sh    # Start script for Kubernetes (via Kompose)
+        │   ├── stop-k8s.sh     # Stop script for Kubernetes (via Kompose)
+        │   ├── deployment-guide.html
+        │   ├── maintenance-guide.html (This file)
+        │   └── user-guide.html
+        └── ...                 # Other root files (.gitignore, README, etc.)
+        </pre>
+
+        <h2>4. API Information</h2>
+        <ul>
+            <li><strong>Framework:</strong> FastAPI (Python)</li>
+            <li><strong>Entry Point:</strong> <code class="path">backend/main.py</code> (Note: Requires adjusting import comments for local vs. Docker execution, see Deployment Guide)</li>
+            <li><strong>Default Port (Internal):</strong> 8000</li>
+            <li><strong>Key Responsibilities:</strong>
+                <ul>
+                    <li>Exposing RESTful endpoints for the frontend (e.g., chat, status).</li>
+                    <li>Handling WebSocket connections for real-time chat updates.</li>
+                    <li>Processing user queries.</li>
+                    <li>Managing the RAG workflow: retrieving relevant document chunks.</li>
+                    <li>Constructing prompts for the LLM.</li>
+                    <li>Communicating with the internal Ollama service.</li>
+                    <li>Managing document ingestion and indexing (re-indexing triggered via API or potentially on startup/schedule).</li>
+                </ul>
+            </li>
+            <li><strong>Primary Endpoint (Example):</strong> <code class="path">/api/enhanced-chat</code> handles POST requests with user messages and returns AI responses, potentially augmented by RAG.</li>
+            <li><strong>Configuration:</strong> Primarily through environment variables defined in <code class="path">deployment/docker-compose.yml</code>. Can be supplemented by a <code class="path">../backend/.env</code> file.</li>
+        </ul>
+
+        <h3>Endpoints Summary</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Method</th>
+                    <th>Path</th>
+                    <th>Description</th>
+                    <th>Auth/Input Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>GET</td>
+                    <td>/</td>
+                    <td>Root welcome endpoint.</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>POST</td>
+                    <td>/api/chat</td>
+                    <td>Simple chat interaction (older version?).</td>
+                    <td>Body: {query, user_id, ?provider, ?model}</td>
+                </tr>
+                <tr>
+                    <td>POST</td>
+                    <td>/api/enhanced-chat</td>
+                    <td>Main chat endpoint with context/RAG support.</td>
+                    <td>Body: {messages, user_id, ?provider, ?model, ?use_context, ?use_mcp, ?use_kg}</td>
+                </tr>
+                <tr>
+                    <td>GET</td>
+                    <td>/api/models</td>
+                    <td>Get list of available LLM models/providers.</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td>POST</td>
+                    <td>/api/upload</td>
+                    <td>Upload documents for RAG processing.</td>
+                    <td>Header: X-User-ID, Body: List[UploadFile]</td>
+                </tr>
+                <tr>
+                    <td>POST</td>
+                    <td>/api/refresh-rag</td>
+                    <td>Trigger re-indexing of RAG documents.</td>
+                    <td>Header: X-User-ID</td>
+                </tr>
+                <tr>
+                    <td>DELETE</td>
+                    <td>/api/clear-datastore</td>
+                    <td><strong>Deletes RAG vector store index files (Use with caution!).</strong></td>
+                    <td>Header: X-User-ID</td>
+                </tr>
+                <tr>
+                    <td>POST</td>
+                    <td>/api/chat-history</td>
+                    <td>Save a new chat history session.</td>
+                    <td>Body: {title, messages, user_id}</td>
+                </tr>
+                <tr>
+                    <td>GET</td>
+                    <td>/api/chat-history/{user_id}</td>
+                    <td>Get list of chat history titles for a user.</td>
+                    <td>Path param: user_id</td>
+                </tr>
+                <tr>
+                    <td>PUT</td>
+                    <td>/api/chat-history/{user_id}/{title}</td>
+                    <td>Update/Save a specific chat history session.</td>
+                    <td>Path params: user_id, title. Body: {title, messages, user_id}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>5. LLM Information</h2>
+        <ul>
+            <li><strong>Provider:</strong> Ollama (<a href="https://ollama.com/" target="_blank" rel="noopener noreferrer">https://ollama.com/</a>)</li>
+            <li><strong>Integration:</strong> Runs as a service directly within the <code>talk2data-backend</code> container. Started via <code class="path">deployment/start_backend.sh</code>.</li>
+            <li><strong>Default Model:</strong> <code>gemma3:4b</code> (Configured via <code>DEFAULT_MODEL</code> env var).</li>
+            <li><strong>API Access:</strong> The backend FastAPI application accesses Ollama via <code>http://localhost:11434</code> (internal to the container).</li>
+            <li><strong>Model Management:</strong>
+                <ul>
+                    <li>The default model is automatically pulled on the first run by <code class="path">deployment/start_backend.sh</code>.</li>
+                    <li>Models are stored in the path mapped to the <code>ollama-data</code> volume (<code>/root/.ollama</code> inside the container).</li>
+                    <li>To use a different model: update the <code>DEFAULT_MODEL</code> environment variable in <code class="path">deployment/docker-compose.yml</code> and restart. The start script should pull the new model if it doesn't exist.</li>
+                    <li>To manually manage models (list, pull, remove) within the running container: <code>docker exec -it talk2data-backend ollama list</code> (or <code>pull</code>, <code>rm</code>).</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h2>6. Frontend Components & Capabilities</h2>
+        <ul>
+            <li><strong>Framework:</strong> React (using Vite for building)</li>
+            <li><strong>UI Library:</strong> Material UI (MUI)</li>
+            <li><strong>Key Responsibilities:</strong>
+                <ul>
+                    <li>Rendering the chat interface.</li>
+                    <li>Sending user messages to the backend API.</li>
+                    <li>Receiving and displaying responses from the backend, including formatted content (Markdown, tables, code, charts, Mermaid diagrams).</li>
+                    <li>Handling user interactions (typing, sending messages).</li>
+                </ul>
+            </li>
+            <li><strong>Core Components (examples):</strong>
+                <ul>
+                    <li><code class="path">ConversationMessage.jsx</code>: Renders individual chat messages, handling different content types.</li>
+                    <li><code class="path">MainPanel.jsx</code> / <code class="path">ChatWindow.jsx</code> (or similar): Manages the overall chat display area.</li>
+                    <li><code class="path">InputBox.jsx</code> (or similar): Handles user input.</li>
+                    <li><code class="path">LeftPanel.jsx</code>: Potentially used for chat history, document lists, or settings.</li>
+                    <li>Visualization Components (e.g., <code class="path">BarChart.tsx</code>): Used by <code class="path">ConversationMessage.jsx</code> to render chart data received from the backend.</li>
+                </ul>
+            </li>
+            <li><strong>API Interaction:</strong> Uses the Fetch API or a library like Axios to communicate with the backend, configured via the <code>VITE_API_URL</code> environment variable (set in <code class="path">deployment/docker-compose.yml</code> to <code>http://localhost:8000</code>).</li>
+        </ul>
+
+        <h2>7. Maintenance Notes</h2>
+        <ul>
+            <li><strong>Updating Dependencies:</strong>
+                <ul>
+                    <li>Backend (Python): Modify <code class="path">backend/requirements.txt</code>, then rebuild the backend image (<code>docker compose build talk2data-backend</code> or run <code class="script">start.ps1</code> which includes <code>--build</code>).</li>
+                    <li>Frontend (Node.js): Modify <code class="path">frontend/package.json</code>, then rebuild the frontend image (<code>docker compose build talk2data-frontend</code> or run <code class="script">start.ps1</code>). Remember to update <code class="path">package-lock.json</code> usually by running <code>npm install</code> locally in the <code class="path">frontend</code> directory before committing.</li>
+                </ul>
+            </li>
+            <li><strong>Checking Logs:</strong>
+                <ul>
+                    <li>Docker Desktop: Use <code>docker compose logs -f</code> in the <code class="path">deployment</code> directory. View specific container logs with <code>docker compose logs -f talk2data-backend</code> or <code>docker compose logs -f talk2data-frontend</code>.</li>
+                    <li>Kubernetes: Use <code>kubectl logs &lt;pod-name&gt; -f</code>. Find pod names with <code>kubectl get pods</code>.</li>
+                </ul>
+            </li>
+            <li><strong>Ollama Model Management:</strong> See Section 5.</li>
+            <li><strong>RAG Document Updates:</strong> Add/remove/update files in the host directory mapped to <code class="path">/app/docs4rag</code> in the backend container (typically <code class="path">../backend/docs4rag</code>). Trigger a re-index using the "Refresh MyDataStore" button in the UI or the <code class="path">/api/refresh-rag</code> endpoint. The <code class="path">preprocessv2.py</code> script handles processing different file types.</li>
+            <li><strong>Data Backup:</strong>
+                <ul>
+                    <li>The persistent Ollama models are stored in the named volume <code>ollama-data</code>. Standard Docker volume backup procedures can be used if needed.</li>
+                    <li>Application data (vector store, chat history, uploaded content) resides in host-mounted directories (e.g., <code class="path">../backend/vector_store</code>). Back these up directly from the host filesystem according to your backup policy.</li>
+                </ul>
+            </li>
+            <li><strong>Resource Usage:</strong> Monitor CPU/Memory/GPU usage, especially for the <code>talk2data-backend</code> container running Ollama. Adjust Docker Desktop resources or Kubernetes resource requests/limits as needed.</li>
+        </ul>
+
+    </div>
+</body>
+</html> 

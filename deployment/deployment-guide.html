@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Talk2Data Deployment Guide</title>
+    <!-- Add some basic styling -->
+    <style>
+        body { font-family: sans-serif; line-height: 1.6; padding: 20px; }
+        h1, h2, h3 { color: #333; }
+        code { background-color: #f4f4f4; padding: 2px 5px; border-radius: 3px; font-family: monospace; }
+        pre { background-color: #f4f4f4; padding: 10px; border-radius: 3px; overflow-x: auto; }
+        .option { border: 1px solid #ddd; padding: 15px; margin-bottom: 20px; border-radius: 5px; }
+        .warning { color: #d9534f; font-weight: bold; }
+        .note { color: #5bc0de; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<h1>Talk2Data Deployment Guide</h1>
+
+<p>This guide provides instructions for deploying the Talk2Data application using different methods.</p>
+
+<hr>
+
+<h2>Prerequisites</h2>
+<ul>
+    <li><strong>Git:</strong> To clone the repository.</li>
+    <li><strong>Python:</strong> Version 3.11 or higher.</li>
+    <li><strong>Conda:</strong> Required for installing `faiss-cpu` easily.</li>
+    <li><strong>Docker & Docker Compose:</strong> Required for Option 2. (Docker Desktop on Windows/Mac, or Docker Engine/Compose on Linux).</li>
+    <li><strong>Node.js & npm:</strong> Required for Option 1 (and building frontend image in Option 2/3). Version 18 or higher recommended.</li>
+    <li><strong>kubectl:</strong> Required for Option 3. Configured to connect to your Kubernetes cluster (e.g., Minikube, Kind, Docker Desktop K8s, or a cloud provider cluster).</li>
+    <li><strong>Ollama (Optional but Recommended):</strong> If running Ollama locally for LLM inference, ensure it's installed and running. (<a href="https://ollama.com/" target="_blank">https://ollama.com/</a>)</li>
+    <li><strong>API Keys (Optional):</strong> If using OpenAI or Perplexity providers, set the corresponding environment variables (`OPENAI_API_KEY`, `PERPLEXITY_API_KEY`) or provide them during service creation.</li>
+</ul>
+
+<hr>
+
+<div class="option">
+    <h2>Option 1: Local Development (using PowerShell Scripts)</h2>
+    <p>This option runs the frontend and backend directly on your local machine using PowerShell scripts. Suitable for development and testing.</p>
+
+    <h3>Steps:</h3>
+    <ol>
+        <li><strong>Clone Repository:</strong> <code>git clone &lt;repository-url&gt;</code> and <code>cd talk2data</code>.</li>
+        <li><strong>Ensure Prerequisites:</strong> Verify Python, Conda, Node.js/npm are installed.</li>
+        <li>
+            <strong>Run Backend:</strong>
+            <p>Open PowerShell in the project root directory (`talk2data`).</p>
+            <pre><code>.\run_backend.ps1</code></pre>
+            <p>This script will:</p>
+            <ul>
+                <li>Create/activate a Python virtual environment (`t2d-venv-3.11`).</li>
+                <li>Install `faiss-cpu` via Conda if not present.</li>
+                <li>Install Python dependencies from <code>backend/requirements.txt</code>.</li>
+                <li>Create necessary directories (logs, docs4rag, etc.).</li>
+                <li>Start the FastAPI backend server using Uvicorn on port 8000 (<code>http://localhost:8000</code>).</li>
+            </ul>
+        </li>
+        <li>
+            <strong>Run Frontend:</strong>
+            <p>Open another PowerShell terminal in the project root directory (`talk2data`).</p>
+            <pre><code>.\run_frontend.ps1</code></pre>
+            <p>This script will:</p>
+            <ul>
+                <li>Navigate to the <code>frontend</code> directory.</li>
+                <li>Install Node.js dependencies (`npm install`) if needed.</li>
+                <li>Start the Vite development server on port 5173 (<code>http://localhost:5173</code>).</li>
+            </ul>
+        </li>
+        <li><strong>Access Application:</strong> Open your browser to <code>http://localhost:5173</code>.</li>
+        <li><strong>Stopping:</strong> Stop the servers by pressing <code>Ctrl+C</code> in each terminal.</li>
+    </ol>
+    <p class="note">This setup uses hot-reloading for both frontend and backend.</p>
+</div>
+
+<div class="option">
+    <h2>Option 2: Docker Desktop Deployment (using PowerShell Scripts)</h2>
+    <p>This option uses Docker Compose to run the application (backend, frontend, nginx proxy) and the telemetry stack (Grafana, Tempo, Collector) in containers. Recommended for a consistent environment.</p>
+
+    <h3>Prerequisites:</h3>
+    <ul>
+        <li>Docker Desktop (or Docker Engine + Docker Compose) running.</li>
+        <li>Ensure the host path specified for the `ollama-data` volume in <code>deployment/docker-compose.yml</code> (e.g., <code>E:\\Docker-volumes\\ollama</code>) exists on your machine or update it to your preferred location.</li>
+        <li>Ensure necessary config files exist in the <code>deployment</code> directory: <code>nginx.conf</code>, <code>tempo-config.yaml</code>, <code>otel-collector-config.yaml</code>.</li>
+    </ul>
+
+    <h3>Steps:</h3>
+    <ol>
+        <li><strong>Clone Repository:</strong> <code>git clone &lt;repository-url&gt;</code> and <code>cd talk2data</code>.</li>
+        <li>
+            <strong>Start Services:</strong>
+            <p>Open PowerShell in the project root directory (`talk2data`).</p>
+            <pre><code>.\deployment\start.ps1</code></pre>
+            <p>This script will:</p>
+            <ul>
+                <li>Navigate to the <code>deployment</code> directory.</li>
+                <li>Run <code>docker compose up -d --build</code> using the <code>deployment/docker-compose.yml</code> file.</li>
+                <li>Build the backend and frontend images if they don't exist or have changed.</li>
+                <li>Start all defined services (backend, frontend, nginx, ollama, tempo, collector, grafana) in detached mode.</li>
+            </ul>
+        </li>
+        <li>
+            <strong>Access Application:</strong>
+            <ul>
+                <li>Frontend (via Nginx): <code>http://localhost:8888</code></li>
+                <li>Grafana UI (for Tracing): <code>http://localhost:3000</code></li>
+                <li>Backend API (Directly): <code>http://localhost:8000</code> (mainly for testing)</li>
+            </ul>
+        </li>
+        <li>
+            <strong>Stopping Services:</strong>
+            <p>Open PowerShell in the project root directory (`talk2data`).</p>
+            <pre><code>.\deployment\stop.ps1</code></pre>
+            <p>This script will:</p>
+            <ul>
+                <li>Navigate to the <code>deployment</code> directory.</li>
+                <li>Run <code>docker compose down --volumes --remove-orphans</code> to stop and remove containers, networks, and associated volumes (including telemetry data).</li>
+            </ul>
+        </li>
+    </ol>
+    <p class="note">The Docker setup uses Nginx as a reverse proxy on port 8888. The frontend is configured to send API requests to <code>/api</code>, which Nginx routes to the backend service.</p>
+</div>
+
+<div class="option">
+    <h2>Option 3: Kubernetes Deployment (using Bash Script)</h2>
+    <p>This option deploys the application stack to a Kubernetes cluster using provided manifest files and a Bash script. Suitable for more scalable deployments.</p>
+    <p class="warning"><strong>Disclaimer:</strong> The provided Kubernetes manifests are basic examples. They use `hostPath` for persistent volumes, which is suitable only for single-node testing clusters (like Minikube, Kind, Docker Desktop K8s) and **not recommended for production**. You will need to adapt the manifests, especially PersistentVolumes and Service types (e.g., use a cloud provider's StorageClass and LoadBalancer, or configure an Ingress controller), for a real multi-node or cloud deployment.</p>
+
+    <h3>Prerequisites:</h3>
+    <ul>
+        <li>A running Kubernetes cluster.</li>
+        <li><code>kubectl</code> installed and configured to communicate with your cluster.</li>
+        <li>Docker images for the backend (`talk2data-backend:latest`) and frontend (`talk2data-frontend:latest`) pushed to a container registry accessible by your Kubernetes cluster. You need to build these images first (e.g., using `docker build -t &lt;your-registry&gt;/talk2data-backend:latest -f deployment/backend.Dockerfile .` from the project root) and push them.</li>
+        <li>Update the `image:` fields in <code>deployment/k8s/02-backend-deployment.yaml</code> and <code>deployment/k8s/04-frontend-deployment.yaml</code> to point to your pushed images.</li>
+        <li>If using `hostPath` volumes (as in the example manifests), ensure the specified paths (e.g., <code>/mnt/k8s-data/talk2data/*</code>) exist on the Kubernetes node(s) where the pods might run, and have appropriate permissions.</li>
+    </ul>
+
+    <h3>Steps:</h3>
+    <ol>
+        <li><strong>Clone Repository:</strong> <code>git clone &lt;repository-url&gt;</code> and <code>cd talk2data</code>.</li>
+        <li>
+            <strong>Ensure Prerequisites:</strong> Verify `kubectl` access and image availability in your registry. Update manifests if needed.
+        </li>
+        <li>
+            <strong>Deploy Resources:</strong>
+            <p>Open a Bash terminal in the project root directory (`talk2data`).</p>
+            <pre><code>./deployment/start-k8s.sh</code></pre>
+            <p>This script will:</p>
+            <ul>
+                <li>Apply all manifests in the <code>deployment/k8s</code> directory in the correct order (Namespace, Volumes, Deployments, Services).</li>
+                <li>Create resources within the <code>talk2data</code> namespace.</li>
+                <li>Show the status of created resources.</li>
+                <li>Provide instructions on how to access the application depending on the Nginx service type (LoadBalancer, NodePort, or via port-forwarding).</li>
+            </ul>
+        </li>
+        <li>
+            <strong>Access Application:</strong> Follow the access instructions printed by the script based on your cluster setup and the Nginx service configuration (<code>deployment/k8s/07-nginx-service.yaml</code>). Common methods:
+            <ul>
+                <li><strong>LoadBalancer:</strong> Find the external IP using <code>kubectl get svc -n talk2data talk2data-nginx-loadbalancer</code> and access <code>http://&lt;EXTERNAL-IP&gt;</code>.</li>
+                <li><strong>NodePort:</strong> Find the node port using <code>kubectl get svc -n talk2data talk2data-nginx-loadbalancer -o jsonpath='{.spec.ports[0].nodePort}'</code> and a node's external/internal IP, then access <code>http://&lt;NODE-IP&gt;:&lt;NODE-PORT&gt;</code>.</li>
+                <li><strong>Port Forwarding (Testing):</strong> Run <code>kubectl port-forward svc/talk2data-nginx-loadbalancer -n talk2data 8888:80</code> and access <code>http://localhost:8888</code>.</li>
+            </ul>
+        </li>
+        <li>
+            <strong>Delete Resources:</strong>
+            <p>Open a Bash terminal in the project root directory (`talk2data`).</p>
+            <pre><code>./deployment/stop-k8s.sh</code></pre>
+            <p>This script will:</p>
+            <ul>
+                <li>Delete all resources defined in the <code>deployment/k8s</code> manifests within the <code>talk2data</code> namespace.</li>
+                <li>Prompt you before optionally deleting the entire <code>talk2data</code> namespace (which removes everything within it).</li>
+                <li>Remind you that PersistentVolumes might still exist depending on their reclaim policy.</li>
+            </ul>
+        </li>
+    </ol>
+</div>
+
+<hr>
+
+<h2>API Documentation</h2>
+<p>The backend exposes an OpenAPI (Swagger) specification. When the backend is running (locally or in Docker/K8s), you can access the interactive API documentation:</p>
+<ul>
+    <li>Locally: <code>http://localhost:8000/docs</code></li>
+    <li>Via Nginx (Docker/K8s): <code>http://localhost:8888/docs</code> (or the equivalent external URL for K8s)</li>
+</ul>
+<p>This provides detailed information about all available API endpoints, request parameters, and response formats.</p>
+
+
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "talk2data",
+  "version": "1.0.0",
+  "description": "Talk2Data application with multi-model document processing",
+  "scripts": {
+    "start:backend": "powershell -File .\\run_backend.ps1",
+    "start:frontend": "powershell -File .\\run_frontend.ps1",
+    "preprocess": "powershell -File .\\run_preprocessv2.ps1",
+    "test": "powershell -File .\\test_rag.ps1"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans": "^5.2.5",
+    "@fontsource/ibm-plex-serif": "^5.2.5",
+    "@fontsource/roboto-mono": "^5.2.5",
+    "react-pdf": "^7.7.0",
+    "react-image-viewer-dv": "^1.0.2",
+    "react-syntax-highlighter": "^15.5.0",
+    "xlsx": "^0.18.5",
+    "react-csv-viewer": "^1.0.4"
+  },
+  "author": "",
+  "license": "MIT"
+}

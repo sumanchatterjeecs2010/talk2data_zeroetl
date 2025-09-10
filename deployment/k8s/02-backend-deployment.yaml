@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: talk2data-backend-deployment
+  namespace: talk2data
+  labels:
+    app: talk2data-backend
+spec:
+  replicas: 1 # Start with one replica, can be scaled later
+  selector:
+    matchLabels:
+      app: talk2data-backend
+  template:
+    metadata:
+      labels:
+        app: talk2data-backend
+    spec:
+      containers:
+        - name: backend
+          # IMPORTANT: Replace <your-dockerhub-username> or use your specific image registry
+          image: <your-dockerhub-username>/talk2data-backend:latest 
+          imagePullPolicy: Always # Or IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            # Define environment variables. Consider using a ConfigMap or Secret for sensitive values
+            - name: PYTHONUNBUFFERED
+              value: "1"
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+            - name: OLLAMA_BASE_URL
+              value: "${OLLAMA_BASE_URL:-http://host.docker.internal:11434}" # Example: might point to external service
+            - name: OTLP_ENDPOINT 
+              value: "${OTLP_ENDPOINT:-http://otel-collector-service:4317}" # Example: point to internal OTLP collector service
+            - name: JAEGER_AGENT_HOST
+              value: "otel-collector-service" # Example: point to internal OTLP collector service
+            # Add other necessary backend environment variables here
+            # - name: OPENAI_API_KEY
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: openai-secret
+            #       key: api-key
+          volumeMounts:
+            - name: docs4rag-storage
+              mountPath: /app/backend/docs4rag
+            - name: vector-store-storage
+              mountPath: /app/backend/vector_store
+            - name: chathistory-storage
+              mountPath: /app/backend/chathistory
+            - name: logs-storage
+              mountPath: /app/backend/logs
+      volumes:
+        - name: docs4rag-storage
+          persistentVolumeClaim:
+            claimName: talk2data-docs4rag-pvc
+        - name: vector-store-storage
+          persistentVolumeClaim:
+            claimName: talk2data-vector-store-pvc
+        - name: chathistory-storage
+          persistentVolumeClaim:
+            claimName: talk2data-chathistory-pvc
+        - name: logs-storage
+          persistentVolumeClaim:
+            claimName: talk2data-logs-pvc 

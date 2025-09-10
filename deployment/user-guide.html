@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talk2Data User Guide</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 20px;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            max-width: 900px;
+            margin: auto;
+        }
+        h1, h2, h3 {
+            color: #2a7ae2; /* A slightly different blue */
+        }
+        h1 {
+            border-bottom: 2px solid #2a7ae2;
+            padding-bottom: 10px;
+            text-align: center;
+        }
+        h2 {
+            margin-top: 30px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+        code {
+            background-color: #e4e4e4;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            color: #c7254e; /* Bootstrap's code color */
+        }
+        .path {
+            font-style: italic;
+            color: #5cb85c; /* Green */
+        }
+        .note {
+            background-color: #e7f3fe; /* Lighter Blue */
+            border-left: 5px solid #2a7ae2;
+            padding: 10px 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        .tip {
+            background-color: #f0fff0; /* Light green */
+            border-left: 5px solid #98fb98;
+            padding: 10px 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        ul {
+            list-style-type: disc;
+            margin-left: 20px;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+        img.screenshot {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            display: block;
+        }
+        .key-feature {
+            font-weight: bold;
+            color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Talk2Data User Guide</h1>
+
+        <p>Welcome to Talk2Data! This guide will help you understand how to use the application and its features.</p>
+
+        <h2>1. Accessing the Application</h2>
+        <p>Once the application has been started using the deployment scripts (see the Deployment Guide), you can access the user interface through your web browser.</p>
+        <ul>
+            <li>Typically, for local deployments (using Docker Desktop), the application is available at:
+                <br><strong><a href="http://localhost:80" target="_blank" rel="noopener noreferrer">http://localhost:80</a></strong>
+            </li>
+            <li>If deployed to Kubernetes, the access URL will depend on how the service is exposed (e.g., via a LoadBalancer IP or an Ingress hostname). Refer to the deployment output or consult your administrator.</li>
+        </ul>
+
+        <h2>2. Interface Overview</h2>
+        <p>The main interface generally consists of:</p>
+        <ul>
+            <li><strong>Chat Window:</strong> The central area where your conversation with the AI assistant is displayed. Messages from you and the assistant appear chronologically.</li>
+            <li><strong>Input Box:</strong> Located at the bottom, this is where you type your questions or prompts for the assistant. Press Enter or click a Send button to submit your message.</li>
+            <li><strong>Side Panel(s) (Optional):</strong> Depending on the configuration, there might be side panels showing chat history, available documents, or configuration options. (This guide assumes a primary chat interface).</li>
+        </ul>
+        <!-- Optional: Add a generic screenshot placeholder -->
+        <!-- <img src="placeholder-ui.png" alt="Talk2Data Interface Overview" class="screenshot"> -->
+
+        <h2>3. Core Capabilities</h2>
+
+        <h3>Chatting with the AI</h3>
+        <p>You can interact with the AI assistant by typing natural language questions or commands into the input box.</p>
+        <ul>
+            <li>Ask general questions.</li>
+            <li>Request information summarization or generation.</li>
+            <li>Give instructions for tasks the AI can perform.</li>
+        </ul>
+        <div class="tip">
+            <strong>Be Clear and Specific:</strong> The more context and detail you provide in your prompt, the better the AI can understand and respond accurately.
+        </div>
+
+        <h3>Querying Your Documents (Retrieval-Augmented Generation - RAG)</h3>
+        <p>A key feature of Talk2Data is its ability to answer questions based on documents that have been processed and stored in its knowledge base.</p>
+        <ul>
+            <li><span class="key-feature">Ask Specific Questions:</span> Frame your questions directly related to the content within the indexed documents. For example, instead of "Tell me about project X," ask "What were the key findings of the Q3 report for project X?"</li>
+            <li><span class="key-feature">Contextual Answers:</span> The AI will attempt to find relevant information within the documents and use that information to generate a comprehensive answer.</li>
+            <li><span class="key-feature">Source Identification:</span> When the AI uses information from specific documents to answer your question, it may list the source documents below its response. This allows you to verify the information or explore the original context. Look for source file names or links.</li>
+        </ul>
+
+        <h3>Understanding Response Formats</h3>
+        <p>The AI assistant can provide information in various formats within the chat window:</p>
+        <ul>
+            <li><strong>Text & Markdown:</strong> Standard text responses are rendered using Markdown, allowing for formatting like headings, lists, bold/italic text.</li>
+            <li><strong>Tables:</strong> Structured data presented in tables.</li>
+            <li><strong>Code Snippets:</strong> Blocks of code, often with syntax highlighting.</li>
+            <li><strong>Charts:</strong> Visual representations of data (e.g., bar charts, line charts).</li>
+            <li><strong>Diagrams (Mermaid):</strong> Text-based diagrams rendered visually within the chat.</li>
+            <li><strong>Alerts:</strong> Informational messages or warnings.</li>
+        </ul>
+
+        <h2>4. Managing Documents (If Applicable)</h2>
+        <p>Depending on the application's specific configuration, there might be a user interface to upload or manage the documents that the AI uses for its knowledge base. If available:</p>
+        <ul>
+            <li>Look for an "Upload" button or a dedicated document management section.</li>
+            <li>Follow the on-screen instructions for supported file types and upload procedures.</li>
+            <li>Note that newly uploaded documents may require some processing time before they are fully searchable by the AI.</li>
+        </ul>
+        <div class="note">
+            Currently, document management might primarily be handled via backend processes (placing files in the mapped <code class="path">docs4rag</code> folder). Consult the application administrators or documentation for details on updating the knowledge base.
+        </div>
+
+        <h2>5. Settings and Configuration (If Applicable)</h2>
+        <p>User-configurable settings might include:</p>
+        <ul>
+            <li>Selecting different AI models (if multiple models are configured and made available).</li>
+            <li>Adjusting display preferences (like theme - light/dark).</li>
+            <li>Managing chat history (clearing or saving chats).</li>
+        </ul>
+        <p>Explore the UI for any icons or menu items that suggest settings or configuration options.</p>
+        <div class="note">
+            In the default deployment described, the primary LLM (<code>gemma3:4b</code>) is configured in the backend and may not be switchable from the UI without code changes.
+        </div>
+
+        <h2>6. Tips for Effective Use</h2>
+        <ul>
+            <li><strong>Start New Chats for New Topics:</strong> If you're switching to a completely different subject, starting a new chat can sometimes help the AI maintain focus.</li>
+            <li><strong>Refine Your Questions:</strong> If you don't get the answer you expect, try rephrasing your question or adding more context.</li>
+            <li><strong>Check the Sources:</strong> When answers are based on documents, review the cited sources to confirm accuracy and gain deeper insights.</li>
+            <li><strong>Understand Limitations:</strong> Remember that the AI's knowledge is based on its training data and the documents provided. It may not have real-time information or knowledge outside its scope. It can also sometimes make mistakes (hallucinate).</li>
+        </ul>
+
+        <p>We hope this guide helps you get the most out of Talk2Data!</p>
+        <!-- Add this within user-guide.html -->
+
+        <h3>Manual RAG Indexing (for Large Datasets)</h3>
+        <p>
+            The application provides an API endpoint (<code>/api/refresh-rag</code>) to process uploaded documents and update the RAG index. However, if you upload a very large number of documents or very large individual files, this process might take longer than the API request timeout allows (currently several minutes).
+        </p>
+        <p>
+            In such cases, you can run the indexing process manually using the backend script. This runs directly on the server where the backend code resides and is not subject to API timeouts.
+        </p>
+        <p><strong>Steps (Run on the machine hosting the backend code/volumes):</strong></p>
+        <ol>
+            <li>
+                <strong>Navigate to Project Root:</strong> Open a terminal (like PowerShell or Bash) and navigate to the main project directory (e.g., <code>E:\Python\Apps\talk2data</code>).
+            </li>
+            <li>
+                <strong>Activate Virtual Environment:</strong> If you're running the backend locally (not in Docker/K8s), activate the Python virtual environment:
+                <pre><code># PowerShell (Windows)
+        .\t2d-venv-3.11\Scripts\Activate.ps1
+
+        # Bash (Linux/macOS) - Assuming venv name is the same
+        source t2d-venv-3.11/bin/activate</code></pre>
+                <p class="note">This step is not needed if you are running the command inside the running backend Docker container.</p>
+            </li>
+            <li>
+                <strong>Run the Preprocessing Script:</strong> Execute the following command:
+                <pre><code>python backend/preprocessv2.py</code></pre>
+                <p>This command uses the default directories (<code>backend/docs4rag</code> and <code>backend/vector_store</code>) relative to the script's location.</p>
+            </li>
+            <li>
+                <strong>(Optional) Force Re-creation:</strong> If you want to delete the existing index and build it entirely from scratch (useful if you suspect index corruption or want a clean slate), add the <code>--force-recreate</code> flag:
+                <pre><code>python backend/preprocessv2.py --force-recreate</code></pre>
+            </li>
+            <li>
+                <strong>Monitor Logs:</strong> The script will print progress to the console and also log detailed information to <code>backend/logs/preprocessing.log</code>. Monitor these for any errors.
+            </li>
+        </ol>
+        <p class="warning"><strong>Note:</strong> If running the backend via Docker or Kubernetes, you would typically execute this command *inside* the running backend container using <code>docker exec -it talk2data-backend bash</code> or <code>kubectl exec -it &lt;backend-pod-name&gt; -n talk2data -- bash</code>, and then run <code>python /app/backend/preprocessv2.py</code> within the container's shell.</p>
+
+        <!-- End of section to add -->
+
+    </div>
+    
+</body>
+</html> 

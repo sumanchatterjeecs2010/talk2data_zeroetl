@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: talk2data-backend-service
+  namespace: talk2data
+spec:
+  selector:
+    app: talk2data-backend
+  ports:
+    - protocol: TCP
+      port: 8000 # Internal cluster port service listens on
+      targetPort: 8000 # Port the backend container exposes
+  type: ClusterIP # Only needs to be accessible within the cluster (by Nginx) 

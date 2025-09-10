@@ -1,0 +1,99 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: talk2data-nginx-deployment
+  namespace: talk2data
+  labels:
+    app: talk2data-nginx
+spec:
+  replicas: 1 # Start with one replica
+  selector:
+    matchLabels:
+      app: talk2data-nginx
+  template:
+    metadata:
+      labels:
+        app: talk2data-nginx
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:stable-alpine # Use the same image as docker-compose
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: nginx-config-volume
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf # Mount only the file
+      volumes:
+        - name: nginx-config-volume
+          configMap:
+            name: talk2data-nginx-config # Reference the ConfigMap below (or create it separately)
+
+---
+# ConfigMap to hold nginx.conf content
+# Alternatively, build a custom nginx image with the config baked in
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: talk2data-nginx-config
+  namespace: talk2data
+data:
+  nginx.conf: | # Paste the content of your deployment/nginx.conf here
+    # Basic Nginx configuration for Talk2Data
+    # user nginx;
+    worker_processes auto;
+    # error_log /var/log/nginx/error.log warn;
+    # pid /var/run/nginx.pid;
+
+    events {
+        worker_connections 1024;
+    }
+
+    http {
+        include /etc/nginx/mime.types;
+        default_type application/octet-stream;
+
+        # log_format main '$remote_addr - $remote_user [$time_local] "$request" '
+        #                '$status $body_bytes_sent "$http_referer" '
+        #                '"$http_user_agent" "$http_x_forwarded_for"';
+        # access_log /var/log/nginx/access.log main;
+
+        sendfile on;
+        # tcp_nopush on;
+        keepalive_timeout 65;
+        # gzip on;
+
+        # Proxy pass to backend API
+        server {
+            listen 80;
+            server_name localhost; # Or your domain
+
+            location /api {
+                proxy_pass http://talk2data-backend-service:8000; # Use K8s service name for backend
+                proxy_set_header Host $host;
+                proxy_set_header X-Real-IP $remote_addr;
+                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                proxy_set_header X-Forwarded-Proto $scheme;
+                # Add WebSocket support if needed by backend
+                # proxy_http_version 1.1;
+                # proxy_set_header Upgrade $http_upgrade;
+                # proxy_set_header Connection "upgrade";
+                # proxy_read_timeout 300s; # Increase timeout if needed
+            }
+
+            # Serve frontend static files
+            location / {
+                # Use K8s service name for frontend (if it serves directly)
+                # OR serve from nginx container filesystem if using multi-stage build
+                root /usr/share/nginx/html; # Matches frontend Dockerfile output
+                index index.html index.htm;
+                try_files $uri $uri/ /index.html; # Handle client-side routing
+            }
+
+            # Optional: Error pages
+            # error_page 500 502 503 504 /50x.html;
+            # location = /50x.html {
+            #     root /usr/share/nginx/html;
+            # }
+        }
+    } 

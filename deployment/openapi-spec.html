@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talk2Data API Specification</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            background-color: #f8f9fa;
+            color: #212529;
+            display: flex;
+        }
+        #sidebar {
+            width: 250px;
+            background-color: #343a40;
+            color: #fff;
+            padding: 20px;
+            height: 100vh;
+            overflow-y: auto;
+            position: fixed;
+        }
+        #sidebar h2 {
+            margin-top: 0;
+            color: #adb5bd;
+            font-size: 1.2em;
+            border-bottom: 1px solid #495057;
+            padding-bottom: 10px;
+        }
+        #sidebar ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        #sidebar li a {
+            color: #dee2e6;
+            text-decoration: none;
+            display: block;
+            padding: 8px 0;
+            font-size: 0.95em;
+        }
+        #sidebar li a:hover {
+            color: #fff;
+            background-color: #495057;
+        }
+        #content {
+            margin-left: 270px; /* Width of sidebar + padding */
+            padding: 20px;
+            width: calc(100% - 270px);
+        }
+        .endpoint-section {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .endpoint-header {
+            padding: 10px 15px;
+            border-radius: 5px;
+            color: #fff;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .endpoint-header .method {
+            font-weight: bold;
+            font-size: 1.1em;
+            text-transform: uppercase;
+            min-width: 70px;
+            text-align: center;
+            border-radius: 3px;
+            padding: 3px 8px;
+            margin-right: 15px;
+        }
+        .endpoint-header .path {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 1.1em;
+            font-weight: bold;
+            flex-grow: 1;
+            word-break: break-all;
+        }
+        .get .method { background-color: #61affe; } /* Blue */
+        .post .method { background-color: #49cc90; } /* Green */
+        .put .method { background-color: #fca130; } /* Orange */
+        .delete .method { background-color: #f93e3e; } /* Red */
+
+        h3 {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            color: #495057;
+            font-size: 1.1em;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 5px;
+        }
+        code {
+            background-color: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            color: #e83e8c;
+        }
+        pre {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            color: #212529;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #dee2e6;
+            padding: 8px;
+            text-align: left;
+            font-size: 0.9em;
+        }
+        th {
+            background-color: #e9ecef;
+        }
+    </style>
+</head>
+<body>
+    <div id="sidebar">
+        <h2>Talk2Data API</h2>
+        <ul>
+            <li><a href="#get_/">GET /</a></li>
+            <li><a href="#post_/api/chat">POST /api/chat</a></li>
+            <li><a href="#post_/api/enhanced-chat">POST /api/enhanced-chat</a></li>
+            <li><a href="#get_/api/models">GET /api/models</a></li>
+            <li><a href="#post_/api/upload">POST /api/upload</a></li>
+            <li><a href="#post_/api/refresh-rag">POST /api/refresh-rag</a></li>
+            <li><a href="#delete_/api/clear-datastore">DELETE /api/clear-datastore</a></li>
+            <li><a href="#post_/api/chat-history">POST /api/chat-history</a></li>
+            <li><a href="#get_/api/chat-history/{user_id}">GET /api/chat-history/{user_id}</a></li>
+            <li><a href="#put_/api/chat-history/{user_id}/{title}">PUT /api/chat-history/{user_id}/{title}</a></li>
+        </ul>
+    </div>
+
+    <div id="content">
+        <h1>API Specification</h1>
+        <p>This document provides details on the API endpoints available in the Talk2Data backend service.</p>
+        <p><strong>Base URL:</strong> (Depends on deployment, typically <code>http://localhost:8000</code> for local Docker setup)</p>
+
+        <!-- Endpoint Sections -->
+        <div id="get_/" class="endpoint-section">
+            <div class="endpoint-header get">
+                <span class="method">GET</span>
+                <span class="path">/</span>
+            </div>
+            <p>Root welcome endpoint.</p>
+            <h3>Responses</h3>
+            <table>
+                <tr><th>Status Code</th><th>Description</th><th>Content</th></tr>
+                <tr><td>200 OK</td><td>Successful Response</td><td><code>{"message": "Welcome to Talk2Data API"}</code></td></tr>
+            </table>
+        </div>
+
+        <div id="post_/api/chat" class="endpoint-section">
+            <div class="endpoint-header post">
+                <span class="method">POST</span>
+                <span class="path">/api/chat</span>
+            </div>
+            <p>Simple chat interaction (older version?). Performs basic generation, possibly without RAG.</p>
+            <h3>Request Body</h3>
+            <pre>{
+  "query": "string (required)",
+  "user_id": "string (required)",
+  "provider": "string (optional)",
+  "model": "string (optional)"
+}</pre>
+            <h3>Responses</h3>
+            <table>
+                <tr><th>Status Code</th><th>Description</th><th>Content Example</th></tr>
+                <tr><td>200 OK</td><td>Successful Response</td><td><code>{"response": "AI generated content", "model": "gemma3:4b", "provider": "ollama"}</code></td></tr>
+                <tr><td>400 Bad Request</td><td>Query is required</td><td></td></tr>
+                <tr><td>500 Internal Server Error</td><td>Error during generation</td><td></td></tr>
+            </table>
+        </div>
+
+        <div id="post_/api/enhanced-chat" class="endpoint-section">
+            <div class="endpoint-header post">
+                <span class="method">POST</span>
+                <span class="path">/api/enhanced-chat</span>
+            </div>
+            <p>Main chat endpoint supporting conversation history and Retrieval-Augmented Generation (RAG).</p>
+            <h3>Request Body</h3>
+            <pre>{
+  "messages": [
+    {
+      "role": "user | assistant", 
+      "content": "string | object"
+    }, 
+    ...
+  ],
+  "user_id": "string (required)",
+  "provider": "string (optional, default: ollama)",
+  "model": "string (optional, default: gemma3:4b)",
+  "use_context": "boolean (optional, default: true)"
+}</pre>
+            <p>Note: The <code>content</code> within messages can be complex objects for different UI elements, but will be normalized to string on the backend before sending to LLM.</p>
+            <h3>Responses</h3>
+            <table>
+                <tr><th>Status Code</th><th>Description</th><th>Content Example (Success)</th></tr>
+                <tr><td>200 OK</td><td>Successful Response</td><td><pre>{
+  "status": "success",
+  "request_id": "abcdef12",
+  "response": {
+    "role": "assistant",
+    "content": "Based on document X...", 
+    "model": "gemma3:4b",
+    "provider": "ollama",
+    "sources": [
+      {
+        "source": "backend/docs4rag/docX.pdf",
+        "score": "0.8765"
+      }
+    ]
+  }
+}</pre></td></tr>
+                <tr><td>200 OK</td><td>Error during LLM generation</td><td><pre>{
+  "status": "error",
+  "request_id": "abcdef12",
+  "response": {
+    "role": "assistant",
+    "content": {"error": "LLM generation failed..."},
+    "model": "gemma3:4b",
+    "provider": "ollama"
+  }
+}</pre></td></tr>
+                <tr><td>400 Bad Request</td><td>Invalid input (e.g., no user messages)</td><td></td></tr>
+                <tr><td>422 Unprocessable Entity</td><td>Validation error in request body</td><td></td></tr>
+                <tr><td>500 Internal Server Error</td><td>Unexpected backend error</td><td></td></tr>
+            </table>
+        </div>
+
+        <div id="get_/api/models" class="endpoint-section">
+            <div class="endpoint-header get">
+                <span class="method">GET</span>
+                <span class="path">/api/models</span>
+            </div>
+            <p>Retrieves the list of available LLM providers and their models as configured in the backend.</p>
+            <h3>Responses</h3>
+            <table>
+                <tr><th>Status Code</th><th>Description</th><th>Content Example</th></tr>
+                <tr><td>200 OK</td><td>Successful Response</td><td><code>{"providers": {"ollama": ["gemma3:4b", "llama3:8b"], "openai": ["gpt-4", "gpt-3.5-turbo"]}}</code></td></tr>
+            </table>
+        </div>
+
+        <div id="post_/api/upload" class="endpoint-section">
+            <div class="endpoint-header post">
+                <span class="method">POST</span>
+                <span class="path">/api/upload</span>
+            </div>
+            <p>Uploads one or more documents to be processed and added to the RAG knowledge base.</p>
+            <h3>Parameters</h3>
+            <table>
+                <tr><th>Type</th><th>Name</th><th>Description</th><th>Required</th></tr>
+                <tr><td>Header</td><td>X-User-ID</td><td>Identifier for the user uploading the files.</td><td>Yes</td></tr>
+            </table>
+            <h3>Request Body</h3>
+            <p>Content-Type: <code>multipart/form-data</code></p>
+            <table>
+                <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+                <tr><td>files</td><td>List[File]</td><td>The document files to upload.</td></tr>
+            </table>
+            <h3>Responses</h3>
+            <table>
+                <tr><th>Status Code</th><th>Description</th><th>Content Example</th></tr>
+                <tr><td>200 OK</td><td>Files processed successfully</td><td><code>{"message": "Files uploaded and processing started for: [file1.pdf, file2.docx]", "processed_files": [...], "errors": [...]}</code></td></tr>
+                 <tr><td>401 Unauthorized</td><td>User ID header missing</td><td></td></tr>
+                <tr><td>500 Internal Server Error</td><td>Error during upload or processing</td><td></td></tr>
+            </table>
+        </div>
+
+        <div id="post_/api/refresh-rag" class="endpoint-section">
+            <div class="endpoint-header post">
+                <span class="method">POST</span>
+                <span class="path">/api/refresh-rag</span>
+            </div>
+            <p>Triggers a full refresh of the RAG datastore, re-indexing all documents currently in the source directory.</p>
+             <h3>Parameters</h3>
+            <table>
+                <tr><th>Type</th><th>Name</th><th>Description</th><th>Required</th></tr>
+                <tr><td>Header</td><td>X-User-ID</td><td>Identifier for the user requesting the refresh.</td><td>Yes</td></tr>
+            </table>
+           <h3>Responses</h3>
+            <table>
+                <tr><th>Status Code</th><th>Description</th><th>Content Example</th></tr>
+                <tr><td>200 OK</td><td>Refresh process completed</td><td><code>{"message": "RAG datastore refreshed successfully."}</code></td></tr>
+                 <tr><td>401 Unauthorized</td><td>User ID header missing</td><td></td></tr>
+                <tr><td>500 Internal Server Error</td><td>Error during refresh</td><td></td></tr>
+            </table>
+        </div>
+
+        <div id="delete_/api/clear-datastore" class="endpoint-section">
+            <div class="endpoint-header delete">
+                <span class="method">DELETE</span>
+                <span class="path">/api/clear-datastore</span>
+            </div>
+            <p><strong>USE WITH CAUTION:</strong> Deletes the existing RAG vector store and document index. This removes the application's knowledge of previously uploaded documents.</p>
+             <h3>Parameters</h3>
+            <table>
+                <tr><th>Type</th><th>Name</th><th>Description</th><th>Required</th></tr>
+                <tr><td>Header</td><td>X-User-ID</td><td>Identifier for the user requesting the deletion.</td><td>Yes</td></tr>
+            </table>
+            <h3>Responses</h3>
+            <table>
+                <tr><th>Status Code</th><th>Description</th><th>Content Example</th></tr>
+                <tr><td>200 OK</td><td>Datastore cleared successfully</td><td><code>{"message": "Datastore cleared successfully."}</code></td></tr>
+                <tr><td>401 Unauthorized</td><td>User ID header missing</td><td></td></tr>
+                <tr><td>500 Internal Server Error</td><td>Error during deletion</td><td></td></tr>
+            </table>
+        </div>
+
+        <div id="post_/api/chat-history" class="endpoint-section">
+            <div class="endpoint-header post">
+                <span class="method">POST</span>
+                <span class="path">/api/chat-history</span>
+            </div>
+            <p>Saves a new chat history session.</p>
+            <h3>Request Body</h3>
+            <pre>{
+  "title": "string (required)",
+  "messages": [
+    {
+      "role": "user | assistant",
+      "content": "string | object", 
+      ...
+    }, 
+    ...
+  ],
+  "user_id": "string (required)"
+}</pre>
+            <h3>Responses</h3>
+            <table>
+                <tr><th>Status Code</th><th>Description</th><th>Content Example</th></tr>
+                <tr><td>200 OK</td><td>History saved successfully</td><td><code>{"message": "Chat history saved."}</code></td></tr>
+                <tr><td>500 Internal Server Error</td><td>Error saving history</td><td></td></tr>
+            </table>
+        </div>
+
+        <div id="get_/api/chat-history/{user_id}" class="endpoint-section">
+            <div class="endpoint-header get">
+                <span class="method">GET</span>
+                <span class="path">/api/chat-history/{user_id}</span>
+            </div>
+            <p>Retrieves a list of saved chat history titles for a specific user.</p>
+            <h3>Parameters</h3>
+            <table>
+                <tr><th>Type</th><th>Name</th><th>Description</th><th>Required</th></tr>
+                <tr><td>Path</td><td>user_id</td><td>The ID of the user whose history titles are requested.</td><td>Yes</td></tr>
+            </table>
+            <h3>Responses</h3>
+            <table>
+                <tr><th>Status Code</th><th>Description</th><th>Content Example</th></tr>
+                <tr><td>200 OK</td><td>Successful Response</td><td><code>[{"title": "Chat about project X", "updated_at": "..."}, {"title": "Kubernetes help", "updated_at": "..."}]</code></td></tr>
+                <tr><td>500 Internal Server Error</td><td>Error retrieving history list</td><td></td></tr>
+            </table>
+        </div>
+
+        <div id="put_/api/chat-history/{user_id}/{title}" class="endpoint-section">
+            <div class="endpoint-header put">
+                <span class="method">PUT</span>
+                <span class="path">/api/chat-history/{user_id}/{title}</span>
+            </div>
+            <p>Updates or saves a specific chat history session identified by user ID and title.</p>
+             <h3>Parameters</h3>
+            <table>
+                <tr><th>Type</th><th>Name</th><th>Description</th><th>Required</th></tr>
+                <tr><td>Path</td><td>user_id</td><td>The ID of the user.</td><td>Yes</td></tr>
+                <tr><td>Path</td><td>title</td><td>The title of the chat session to save/update.</td><td>Yes</td></tr>
+            </table>
+            <h3>Request Body</h3>
+             <pre>{
+  "title": "string (required, should match path parameter)",
+  "messages": [
+    {
+      "role": "user | assistant",
+      "content": "string | object", 
+      ...
+    }, 
+    ...
+  ],
+  "user_id": "string (required, should match path parameter)"
+}</pre>
+            <h3>Responses</h3>
+            <table>
+                <tr><th>Status Code</th><th>Description</th><th>Content Example</th></tr>
+                <tr><td>200 OK</td><td>History updated/saved successfully</td><td><code>{"message": "Chat history updated/saved."}</code></td></tr>
+                <tr><td>500 Internal Server Error</td><td>Error saving history</td><td></td></tr>
+            </table>
+        </div>
+
+    </div>
+</body>
+</html> 

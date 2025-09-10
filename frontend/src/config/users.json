@@ -1,0 +1,100 @@
+{
+  "users": [
+    {
+      "userId": "1",
+      "username": "admin",
+      "password": "admin@talk2data",
+      "passwordSecretQuestion": "What is your favorite color?",
+      "passwordSecretAnswer": "blue",
+      "fullName": "SuperAdmin"
+    },
+    {
+      "userId": "2",
+      "username": "badri",
+      "password": "badri@talk2data",
+      "passwordSecretQuestion": "What is your favorite color?",
+      "passwordSecretAnswer": "red",
+      "fullName": "Badri Melkote"
+    },
+    {
+      "userId": "3",
+      "username": "dwarak",
+      "password": "dwarak@talk2data",
+      "passwordSecretQuestion": "What is your favorite color?",
+      "passwordSecretAnswer": "orange",
+      "fullName": "J Dwarakanath"
+    },
+    {
+      "userId": "4",
+      "username": "guest",
+      "password": "guest@talk2data",
+      "passwordSecretQuestion": "What is your favorite color?",
+      "passwordSecretAnswer": "black",
+      "fullName": "Guest User"
+    },
+    {
+      "userId": "5",
+      "username": "nisha",
+      "password": "nisha@talk2data",
+      "passwordSecretQuestion": "What is your favorite color?",
+      "passwordSecretAnswer": "black",
+      "fullName": "Nisha Yohannan"
+    },
+    {
+      "userId": "6",
+      "username": "shakun",
+      "password": "shakun@talk2data",
+      "passwordSecretQuestion": "What is your favorite color?",
+      "passwordSecretAnswer": "black",
+      "fullName": "Shakun Agarwal"
+    },
+    {
+      "userId": "7",
+      "username": "aninda",
+      "password": "aninda@talk2data",
+      "passwordSecretQuestion": "What is your favorite color?",
+      "passwordSecretAnswer": "black",
+      "fullName": "Aninda Mukherjee"
+    },
+    {
+      "userId": "8",
+      "username": "sanjay",
+      "password": "sanjay@talk2data",
+      "passwordSecretQuestion": "What is your favorite color?",
+      "passwordSecretAnswer": "black",
+      "fullName": "Sanjay Nemichand"
+    },
+    {
+      "userId": "9",
+      "username": "suman",
+      "password": "suman@talk2data",
+      "passwordSecretQuestion": "What is your favorite color?",
+      "passwordSecretAnswer": "black",
+      "fullName": "Suman Chatterjee"
+    },
+    {
+      "userId": "10",
+      "username": "murugan",
+      "password": "murugan@talk2data",
+      "passwordSecretQuestion": "What is your favorite color?",
+      "passwordSecretAnswer": "black",
+      "fullName": "Murugan Sivasubramanian"
+    },
+    {
+      "userId": "11",
+      "username": "jennifer",
+      "password": "jennifer@talk2data",
+      "passwordSecretQuestion": "What is your favorite color?",
+      "passwordSecretAnswer": "black",
+      "fullName": "Jennifer Fernandes"
+    },
+    {
+      "userId": "12",
+      "username": "aniket",
+      "password": "aniket@talk2data",
+      "passwordSecretQuestion": "What is your favorite color?",
+      "passwordSecretAnswer": "black",
+      "fullName": "Aniket Kolee"
+    }
+  ]
+} 

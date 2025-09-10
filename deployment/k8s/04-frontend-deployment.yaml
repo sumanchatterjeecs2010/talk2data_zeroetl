@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: talk2data-frontend-deployment
+  namespace: talk2data
+  labels:
+    app: talk2data-frontend
+spec:
+  replicas: 1 # Start with one replica
+  selector:
+    matchLabels:
+      app: talk2data-frontend
+  template:
+    metadata:
+      labels:
+        app: talk2data-frontend
+    spec:
+      containers:
+        - name: frontend
+          # IMPORTANT: Replace <your-dockerhub-username> or use your specific image registry
+          image: <your-dockerhub-username>/talk2data-frontend:latest 
+          imagePullPolicy: Always # Or IfNotPresent
+          ports:
+            - containerPort: 80 # Nginx port defined in frontend Dockerfile
+          env:
+            - name: VITE_API_BASE_URL 
+              value: "/api" # Nginx handles proxying, so use relative path
+            # Add other necessary frontend environment variables here
+            # Example:
+            # - name: VITE_DEFAULT_PROVIDER
+            #   value: "ollama" 

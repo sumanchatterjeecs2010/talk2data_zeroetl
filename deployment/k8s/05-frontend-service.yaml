@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: talk2data-frontend-service
+  namespace: talk2data
+spec:
+  selector:
+    app: talk2data-frontend
+  ports:
+    - protocol: TCP
+      port: 80 # Internal cluster port service listens on
+      targetPort: 80 # Port the frontend container exposes (nginx)
+  type: ClusterIP # Only needs to be accessible within the cluster (by Nginx) 

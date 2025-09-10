@@ -1,0 +1,112 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: talk2data-docs4rag-pvc
+  namespace: talk2data
+spec:
+  accessModes:
+    - ReadWriteOnce # Suitable for single-node mounting or specific CSI drivers
+  resources:
+    requests:
+      storage: 5Gi # Adjust size as needed
+  # storageClassName: standard # Or your specific storage class
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: talk2data-vector-store-pvc
+  namespace: talk2data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi # Adjust size based on expected index size
+  # storageClassName: standard
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: talk2data-chathistory-pvc
+  namespace: talk2data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi # Adjust size
+  # storageClassName: standard
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: talk2data-logs-pvc
+  namespace: talk2data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi # Adjust size
+  # storageClassName: standard
+
+# --- Corresponding Persistent Volumes (Example using hostPath) ---
+# IMPORTANT: hostPath is NOT recommended for production clusters.
+# Use a proper StorageClass provided by your cluster environment (e.g., EBS, GCEPersistentDisk, NFS).
+
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: talk2data-docs4rag-pv
+  namespace: talk2data
+spec:
+  capacity:
+    storage: 5Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain # Or Delete
+  hostPath:
+    path: "/mnt/k8s-data/talk2data/docs4rag" # Node path - ensure this exists on the node(s)
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: talk2data-vector-store-pv
+  namespace: talk2data
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: "/mnt/k8s-data/talk2data/vector_store"
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: talk2data-chathistory-pv
+  namespace: talk2data
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: "/mnt/k8s-data/talk2data/chathistory"
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: talk2data-logs-pv
+  namespace: talk2data
+spec:
+  capacity:
+    storage: 2Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: "/mnt/k8s-data/talk2data/logs" 

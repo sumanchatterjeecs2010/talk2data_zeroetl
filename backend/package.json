@@ -1,0 +1,21 @@
+{
+  "name": "talk2data-backend",
+  "version": "1.0.0",
+  "description": "Talk2Data Backend with OpenTelemetry",
+  "main": "main.py",
+  "scripts": {
+    "start": "uvicorn main:app --reload",
+    "start-telemetry": "docker-compose -f ../deployment/telemetry-docker-compose.yml up -d",
+    "stop-telemetry": "docker-compose -f ../deployment/telemetry-docker-compose.yml down",
+    "logs-telemetry": "docker-compose -f ../deployment/telemetry-docker-compose.yml logs -f",
+    "test": "pytest"
+  },
+  "keywords": [
+    "fastapi",
+    "opentelemetry",
+    "jaeger",
+    "tracing"
+  ],
+  "author": "",
+  "license": "ISC"
+} 

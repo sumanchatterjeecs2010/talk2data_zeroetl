@@ -1,0 +1,10 @@
+[33m2082378[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m Security fix: Remove hardcoded API keys from config.py, use environment variables instead
+[33mf261b15[m first commit
+[33me38f4f3[m Updated prereq
+[33m58871c4[m Deleted backup requirements
+[33mf849fca[m Merge branch 'main' of https://github.com/melkotes/talk2data
+[33m8ac15bd[m deployment updates
+[33m73ee0b6[m updated
+[33m6d93fc2[m added repository
+[33m175a6a8[m Deployments
+[33m7d15249[m Merge branch 'main' of https://github.com/melkotes/talk2data

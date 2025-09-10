@@ -1,0 +1,18 @@
+# This creates an EXTERNAL Load Balancer on most cloud providers.
+# For local testing (Minikube, Kind, Docker Desktop K8s), you might need
+# to use NodePort and access via <node-ip>:<node-port> or use `kubectl port-forward`.
+# Alternatively, use an Ingress controller for better routing.
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: talk2data-nginx-loadbalancer
+  namespace: talk2data
+spec:
+  selector:
+    app: talk2data-nginx
+  ports:
+    - protocol: TCP
+      port: 80       # External port
+      targetPort: 80 # Nginx container port
+  type: LoadBalancer # CHANGE TO NodePort for simple local K8s testing if LoadBalancer is not supported/desired 

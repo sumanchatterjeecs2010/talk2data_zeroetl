@@ -1,0 +1,2 @@
+Customer Satisfaction Score (CSAT): 45
+Net Promoter Score (NPS): 75
