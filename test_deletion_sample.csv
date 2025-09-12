@@ -1,0 +1,11 @@
+id,name,department,salary,hire_date
+1,John Smith,Engineering,75000,2023-01-15
+2,Jane Doe,Marketing,65000,2023-02-20
+3,Mike Johnson,Sales,70000,2023-03-10
+4,Sarah Wilson,HR,60000,2023-04-05
+5,David Brown,Engineering,80000,2023-05-12
+6,Lisa Garcia,Marketing,68000,2023-06-18
+7,Tom Anderson,Sales,72000,2023-07-22
+8,Emily Davis,HR,62000,2023-08-30
+9,Chris Miller,Engineering,78000,2023-09-14
+10,Anna Taylor,Marketing,66000,2023-10-08

@@ -82,6 +82,42 @@ class DuckDBService:
 
     def refresh_catalog(self) -> None:
         """Auto-detect CSV/Parquet in demo_data and attach SQLite DBs as independent data sources."""
+        # First, clean up orphaned views (views that reference deleted files)
+        try:
+            # Get all existing views in demo schema using DuckDB syntax
+            existing_views = self.con.execute("SELECT table_name FROM information_schema.tables WHERE table_schema = 'demo'").fetchall()
+            existing_view_names = [row[0] for row in existing_views]
+            
+            # Get all CSV files in demo_data directory
+            csv_files = [csv.stem for csv in Path(self.demo_data_dir).glob("*.csv")]
+            
+            # Drop views that don't have corresponding CSV files
+            for view_name in existing_view_names:
+                if view_name not in csv_files:
+                    try:
+                        self.con.execute(f"DROP VIEW IF EXISTS demo.{view_name}")
+                        logger.info(f"Dropped orphaned view: demo.{view_name}")
+                        
+                        # Also drop related views in other schemas that might reference this view
+                        for schema in ['federation', 'analytics', 'semantic']:
+                            try:
+                                # Get views in the schema that contain the deleted view name
+                                related_views = self.con.execute(f"SELECT table_name FROM information_schema.tables WHERE table_schema = '{schema}'").fetchall()
+                                related_view_names = [row[0] for row in related_views]
+                                
+                                # Find views that contain the deleted view name
+                                for related_view_name in related_view_names:
+                                    if view_name in related_view_name:
+                                        self.con.execute(f"DROP VIEW IF EXISTS {schema}.{related_view_name}")
+                                        logger.info(f"Dropped related view: {schema}.{related_view_name}")
+                            except Exception as e:
+                                logger.warning(f"Failed to drop related views in {schema} for {view_name}: {e}")
+                                
+                    except Exception as e:
+                        logger.warning(f"Failed to drop orphaned view demo.{view_name}: {e}")
+        except Exception as e:
+            logger.warning(f"Error cleaning up orphaned views: {e}")
+
         # Attach SQLite databases as independent data sources
         if self.sqlite_available:
             for file in Path(self.demo_database_dir).glob("*.db"):
@@ -99,8 +135,18 @@ class DuckDBService:
         for csv in Path(self.demo_data_dir).glob("*.csv"):
             view_name = f"demo.{csv.stem}"
             try:
-                # Use read_csv_auto for schema inference
-                self.con.execute(f"CREATE OR REPLACE VIEW {view_name} AS SELECT * FROM read_csv_auto('{csv.as_posix()}', header=true);")
+                # Use explicit CSV parameters to handle line ending issues
+                self.con.execute(f"""
+                CREATE OR REPLACE VIEW {view_name} AS 
+                SELECT * FROM read_csv('{csv.as_posix()}', 
+                    header=true, 
+                    delim=',', 
+                    quote='"', 
+                    escape='"', 
+                    null_padding=true,
+                    ignore_errors=true
+                )
+                """)
                 logger.info(f"Registered CSV view: {view_name}")
             except Exception as e:
                 logger.warning(f"Failed creating view for {csv}: {e}")

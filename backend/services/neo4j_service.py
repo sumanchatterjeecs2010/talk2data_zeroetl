@@ -645,6 +645,47 @@ class Neo4jService:
         
         return sorted(unique_suggestions, key=lambda x: x["relevance_score"], reverse=True)
     
+    async def create_entity(self, name: str, entity_type: str, properties: Dict[str, Any] = None) -> bool:
+        """
+        Create a single entity node in the Neo4j knowledge graph.
+        
+        Args:
+            name: Entity name
+            entity_type: Type of entity (e.g., 'product', 'customer', 'device')
+            properties: Additional properties for the entity
+            
+        Returns:
+            bool: True if successful, False otherwise
+        """
+        if not self.is_available():
+            logger.warning("Neo4j service not available, skipping entity creation")
+            return False
+        
+        try:
+            with self.driver.session(database=NEO4J_DB) as session:
+                # Prepare properties
+                props = properties or {}
+                props['name'] = name
+                props['type'] = entity_type
+                props['created_at'] = datetime.now().isoformat()
+                
+                # Create entity node
+                query = """
+                MERGE (e:Entity {name: $name, type: $type})
+                SET e += $properties
+                RETURN e
+                """
+                
+                result = session.run(query, name=name, type=entity_type, properties=props)
+                result.single()  # Execute the query
+                
+                logger.info(f"Created entity: {name} (type: {entity_type})")
+                return True
+                
+        except Exception as e:
+            logger.warning(f"Failed to create entity {name}: {str(e)}")
+            return False
+    
     def generate_hybrid_explanation(self, query: str, duckdb_result: Dict, rag_results: List[Dict], relationships: List[Dict]) -> str:
         """
         Generate contextual explanation for hybrid queries.

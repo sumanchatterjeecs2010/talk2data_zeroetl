@@ -19,6 +19,7 @@ import {
   FormControl,
   InputLabel,
   CircularProgress,
+  LinearProgress,
   Switch,
   FormControlLabel,
   FormGroup,
@@ -45,7 +46,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { styled } from '@mui/material/styles';
 import { useSnackbar } from 'notistack';
 import { useTheme } from '@mui/material/styles';
-import { saveConversation, uploadStructured, getDuckDBCatalog, deleteStructuredFile } from '../services/api';
+import { saveConversation, uploadStructured, uploadZeroETL, getDuckDBCatalog, deleteStructuredFile } from '../services/api';
 
 const drawerWidth = 300;
 
@@ -127,6 +128,18 @@ const LeftPanel = ({ user, onLogout, onNewThread, onModelChange, onLoadChatHisto
   const [enableRAG, setEnableRAG] = useState(false);
   const [enableMCP, setEnableMCP] = useState(false);
   const [enableKG, setEnableKG] = useState(false);
+  
+  // Add state variables for ZeroETL processing
+  const [zeroETLStatus, setZeroETLStatus] = useState('');
+  const [isZeroETLProcessing, setIsZeroETLProcessing] = useState(false);
+  const [zeroETLProgress, setZeroETLProgress] = useState(0);
+  const [zeroETLFileName, setZeroETLFileName] = useState('');
+  
+  // Add state variables for file deletion processing
+  const [deleteStatus, setDeleteStatus] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteProgress, setDeleteProgress] = useState(0);
+  const [deleteFileName, setDeleteFileName] = useState('');
   
   // Add state variables for catalog and file management
   const [duckDBCatalog, setDuckDBCatalog] = useState(null);
@@ -479,6 +492,16 @@ const LeftPanel = ({ user, onLogout, onNewThread, onModelChange, onLoadChatHisto
             case 'chat-history':
                 // Handle chat history accordion change
                 break;
+            case 'structured-upload':
+                setZeroETLStatus('');
+                setIsZeroETLProcessing(false);
+                setZeroETLProgress(0);
+                setZeroETLFileName('');
+                setDeleteStatus('');
+                setIsDeleting(false);
+                setDeleteProgress(0);
+                setDeleteFileName('');
+                break;
             default:
                 break;
         }
@@ -710,33 +733,151 @@ const LeftPanel = ({ user, onLogout, onNewThread, onModelChange, onLoadChatHisto
             </Typography>
           </AccordionSummary>
           <AccordionDetails>
-            <FileUploadBox component="label">
+            <FileUploadBox 
+              component="label"
+              sx={{
+                opacity: isZeroETLProcessing ? 0.6 : 1,
+                pointerEvents: isZeroETLProcessing ? 'none' : 'auto'
+              }}
+            >
               <input
                 type="file"
                 hidden
-                accept=".csv,.xlsx,.xls,.db"
+                accept=".csv"
+                disabled={isZeroETLProcessing}
                 onChange={async (e) => {
-                  const files = e.target.files;
-                  if (!files || files.length === 0) return;
-                  const formData = new FormData();
-                  for (let i = 0; i < files.length; i++) {
-                    formData.append('files', files[i]);
-                  }
+                  const file = e.target.files[0];
+                  if (!file) return;
+                  
+                  setIsZeroETLProcessing(true);
+                  setZeroETLFileName(file.name);
+                  setZeroETLStatus('Uploading file...');
+                  setZeroETLProgress(10);
+                  
                   try {
-                    const result = await uploadStructured(formData);
-                    enqueueSnackbar(result.message || 'Structured data uploaded', { variant: 'success' });
+                    setZeroETLStatus('Analyzing CSV structure...');
+                    setZeroETLProgress(20);
+                    
+                    // Simulate progress updates
+                    setTimeout(() => {
+                      setZeroETLStatus('Extracting business entities...');
+                      setZeroETLProgress(35);
+                    }, 2000);
+                    setTimeout(() => {
+                      setZeroETLStatus('Creating demo schema view...');
+                      setZeroETLProgress(50);
+                    }, 4000);
+                    setTimeout(() => {
+                      setZeroETLStatus('Generating federation views...');
+                      setZeroETLProgress(65);
+                    }, 6000);
+                    setTimeout(() => {
+                      setZeroETLStatus('Building analytics views...');
+                      setZeroETLProgress(80);
+                    }, 8000);
+                    setTimeout(() => {
+                      setZeroETLStatus('Creating semantic views...');
+                      setZeroETLProgress(90);
+                    }, 10000);
+                    setTimeout(() => {
+                      setZeroETLStatus('Updating knowledge graph...');
+                      setZeroETLProgress(95);
+                    }, 12000);
+                    setTimeout(() => {
+                      setZeroETLStatus('Finalizing views...');
+                      setZeroETLProgress(98);
+                    }, 14000);
+                    
+                    const result = await uploadZeroETL(file, '', modelType, modelName);
+                    
+                    setZeroETLStatus('Processing completed successfully!');
+                    setZeroETLProgress(100);
+                    enqueueSnackbar(result.message || 'ZeroETL processing completed', { variant: 'success' });
+                    
+                    // Show details about created views
+                    if (result.views_created && result.views_created.length > 0) {
+                      const viewDetails = result.views_created.map(view => 
+                        `${view.schema}.${view.view_name} (${view.type})`
+                      ).join(', ');
+                      enqueueSnackbar(`Created views: ${viewDetails}`, { variant: 'info' });
+                    }
                   } catch (err) {
-                    enqueueSnackbar(err.message || 'Upload failed', { variant: 'error' });
+                    setZeroETLStatus('Processing failed');
+                    setZeroETLProgress(0);
+                    enqueueSnackbar(err.message || 'ZeroETL upload failed', { variant: 'error' });
+                  } finally {
+                    setIsZeroETLProcessing(false);
+                    // Clear status after 5 seconds
+                    setTimeout(() => {
+                      setZeroETLStatus('');
+                      setZeroETLProgress(0);
+                      setZeroETLFileName('');
+                    }, 5000);
                   }
                 }}
-                multiple
               />
-              <CloudUploadIcon sx={{ fontSize: 40, mb: 1 }} />
-              <Typography>Drop CSV/Excel for demo_data, .db (SQLite) for demo_database</Typography>
+              {isZeroETLProcessing ? (
+                <CircularProgress sx={{ fontSize: 40, mb: 1 }} />
+              ) : (
+                <CloudUploadIcon sx={{ fontSize: 40, mb: 1 }} />
+              )}
+              <Typography>
+                {isZeroETLProcessing ? 'Processing CSV...' : 'Drop CSV for ZeroETL Processing'}
+              </Typography>
               <Typography variant="caption" color="textSecondary">
-                These power DuckDB ZeroETL queries via the chatbot
+                Creates intelligent views across demo, federation, analytics, and semantic layers
               </Typography>
             </FileUploadBox>
+            
+            {/* ZeroETL Processing Status */}
+            {zeroETLStatus && (
+              <Box sx={{ mt: 2, p: 2, bgcolor: 'background.paper', borderRadius: 1, border: '1px solid', borderColor: 'divider' }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+                  {isZeroETLProcessing && <CircularProgress size={16} />}
+                  <Box>
+                    <Typography 
+                      variant="body2" 
+                      color={zeroETLStatus.includes('failed') ? 'error' : 'primary'}
+                      sx={{ fontFamily: '"IBM Plex Sans", sans-serif' }}
+                    >
+                      {zeroETLStatus}
+                    </Typography>
+                    {zeroETLFileName && (
+                      <Typography variant="caption" color="textSecondary" sx={{ display: 'block' }}>
+                        Processing: {zeroETLFileName}
+                      </Typography>
+                    )}
+                  </Box>
+                </Box>
+                
+                {/* Progress Bar */}
+                {isZeroETLProcessing && zeroETLProgress > 0 && (
+                  <Box sx={{ mb: 1 }}>
+                    <LinearProgress 
+                      variant="determinate" 
+                      value={zeroETLProgress} 
+                      sx={{ 
+                        height: 6, 
+                        borderRadius: 3,
+                        backgroundColor: 'rgba(0,0,0,0.1)',
+                        '& .MuiLinearProgress-bar': {
+                          borderRadius: 3,
+                        }
+                      }} 
+                    />
+                    <Typography variant="caption" color="textSecondary" sx={{ mt: 0.5, display: 'block' }}>
+                      {zeroETLProgress}% complete
+                    </Typography>
+                  </Box>
+                )}
+                
+                {isZeroETLProcessing && (
+                  <Typography variant="caption" color="textSecondary" sx={{ display: 'block' }}>
+                    This may take 30-60 seconds depending on file size and complexity...
+                  </Typography>
+                )}
+              </Box>
+            )}
 
             <Button
               variant="outlined"
@@ -1370,6 +1511,56 @@ const LeftPanel = ({ user, onLogout, onNewThread, onModelChange, onLoadChatHisto
             <Box>
               <Typography variant="h6" sx={{ mb: 2 }}>Discovered Data Sources</Typography>
               
+              {/* File Deletion Status */}
+              {deleteStatus && (
+                <Box sx={{ mb: 3, p: 2, bgcolor: 'background.paper', borderRadius: 1, border: '1px solid', borderColor: 'divider' }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+                    {isDeleting && <CircularProgress size={16} />}
+                    <Box>
+                      <Typography 
+                        variant="body2" 
+                        color={deleteStatus.includes('failed') ? 'error' : 'primary'}
+                        sx={{ fontFamily: '"IBM Plex Sans", sans-serif' }}
+                      >
+                        {deleteStatus}
+                      </Typography>
+                      {deleteFileName && (
+                        <Typography variant="caption" color="textSecondary" sx={{ display: 'block' }}>
+                          Deleting: {deleteFileName}
+                        </Typography>
+                      )}
+                    </Box>
+                  </Box>
+                  
+                  {/* Progress Bar */}
+                  {isDeleting && deleteProgress > 0 && (
+                    <Box sx={{ mb: 1 }}>
+                      <LinearProgress 
+                        variant="determinate" 
+                        value={deleteProgress} 
+                        sx={{ 
+                          height: 6, 
+                          borderRadius: 3,
+                          backgroundColor: 'rgba(0,0,0,0.1)',
+                          '& .MuiLinearProgress-bar': {
+                            borderRadius: 3,
+                          }
+                        }} 
+                      />
+                      <Typography variant="caption" color="textSecondary" sx={{ mt: 0.5, display: 'block' }}>
+                        {deleteProgress}% complete
+                      </Typography>
+                    </Box>
+                  )}
+                  
+                  {isDeleting && (
+                    <Typography variant="caption" color="textSecondary" sx={{ display: 'block' }}>
+                      This may take a few seconds to complete...
+                    </Typography>
+                  )}
+                </Box>
+              )}
+              
               {/* Demo Schema Files */}
               {duckDBCatalog.schemas.find(s => s.name === 'demo') && (
                 <Box sx={{ mb: 3 }}>
@@ -1388,22 +1579,61 @@ const LeftPanel = ({ user, onLogout, onNewThread, onModelChange, onLoadChatHisto
                         variant="outlined" 
                         color="error" 
                         size="small"
-                        startIcon={<DeleteIcon />}
+                        startIcon={isDeleting && deleteFileName === `${table.name}.csv` ? <CircularProgress size={16} /> : <DeleteIcon />}
+                        disabled={isDeleting}
                         onClick={async () => {
                           if (window.confirm(`Are you sure you want to delete ${table.name}.csv? This action cannot be undone.`)) {
+                            setIsDeleting(true);
+                            setDeleteFileName(`${table.name}.csv`);
+                            setDeleteStatus('Preparing to delete file...');
+                            setDeleteProgress(10);
+                            
                             try {
+                              setDeleteStatus('Removing file from filesystem...');
+                              setDeleteProgress(30);
+                              
+                              setTimeout(() => {
+                                setDeleteStatus('Dropping database views...');
+                                setDeleteProgress(60);
+                              }, 1000);
+                              
+                              setTimeout(() => {
+                                setDeleteStatus('Cleaning up demo schema...');
+                                setDeleteProgress(80);
+                              }, 2000);
+                              
+                              setTimeout(() => {
+                                setDeleteStatus('Removing related views...');
+                                setDeleteProgress(90);
+                              }, 3000);
+                              
                               await deleteStructuredFile(`${table.name}.csv`);
+                              
+                              setDeleteStatus('File deleted successfully!');
+                              setDeleteProgress(100);
                               enqueueSnackbar(`${table.name}.csv deleted successfully`, { variant: 'success' });
+                              
                               // Refresh the catalog
                               const catalog = await getDuckDBCatalog();
                               setDuckDBCatalog(catalog);
+                              
                             } catch (err) {
+                              setDeleteStatus('Deletion failed');
+                              setDeleteProgress(0);
                               enqueueSnackbar(err.message || 'Failed to delete file', { variant: 'error' });
+                            } finally {
+                              setIsDeleting(false);
+                              // Clear status after 3 seconds
+                              setTimeout(() => {
+                                setDeleteStatus('');
+                                setDeleteProgress(0);
+                                setDeleteFileName('');
+                              }, 3000);
                             }
                           }
                         }}
                       >
-                        Delete
+                        {isDeleting && deleteFileName === `${table.name}.csv` ? 'Deleting...' : 'Delete'}
                       </Button>
                     </Paper>
                   ))}
@@ -1432,6 +1662,21 @@ const LeftPanel = ({ user, onLogout, onNewThread, onModelChange, onLoadChatHisto
           )}
         </DialogContent>
         <DialogActions>
+          <Button 
+            onClick={async () => {
+              try {
+                const catalog = await getDuckDBCatalog();
+                setDuckDBCatalog(catalog);
+                enqueueSnackbar('File Manager refreshed', { variant: 'success' });
+              } catch (err) {
+                enqueueSnackbar(err.message || 'Failed to refresh catalog', { variant: 'error' });
+              }
+            }}
+            startIcon={<RefreshIcon />}
+            disabled={isDeleting}
+          >
+            Refresh
+          </Button>
           <Button onClick={() => setShowFileManagerDialog(false)}>Close</Button>
         </DialogActions>
       </Dialog>

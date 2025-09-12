@@ -310,6 +310,30 @@ export const uploadStructured = async (formData) => {
   }
 };
 
+export const uploadZeroETL = async (file, businessContext = '', provider = 'openai', model = 'gpt-4o') => {
+  try {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('business_context', businessContext);
+    formData.append('provider', provider);
+    formData.append('model', model);
+    
+    const response = await api.post('/api/upload-csv-zeroetl', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    if (import.meta.env.DEV) {
+      console.log(`ZeroETL upload successful, request ID: ${response.requestId}`);
+    }
+    return response.data;
+  } catch (error) {
+    if (import.meta.env.DEV) {
+      console.error('Error uploading ZeroETL data:', error);
+      if (error.requestId) console.error(`Failed request ID: ${error.requestId}`);
+    }
+    throw error;
+  }
+};
+
 export const getDuckDBCatalog = async () => {
   try {
     const response = await api.get('/api/duckdb-catalog');

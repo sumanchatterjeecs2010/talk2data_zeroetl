@@ -1,0 +1,5 @@
+﻿product,category,region,sales,units
+Laptop,Electronics,North,1000,50
+Phone,Electronics,South,800,75
+Tablet,Electronics,East,600,30
+Monitor,Electronics,West,400,20
