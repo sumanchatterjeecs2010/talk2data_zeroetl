@@ -33,6 +33,27 @@ HYBRID_HINTS = [
     "documents", "documentation", "reports", "information", "details"
 ]
 
+# Domain-specific terms that indicate the query is about uploaded documents
+DOMAIN_SPECIFIC_TERMS = [
+    # Medical/Healthcare terms
+    "medtronic", "device", "devices", "hospital", "hospitals", "procedure", "procedures", 
+    "patient", "patients", "medical", "healthcare", "clinical", "trial", "trials",
+    "implant", "surgery", "treatment", "therapy", "diagnosis", "symptoms",
+    
+    # Business/Financial terms
+    "revenue", "sales", "financial", "profit", "cost", "price", "amount", "total", "sum",
+    "quarterly", "annual", "fiscal", "budget", "investment", "market", "growth",
+    
+    # Data/Analytics terms
+    "kpi", "metrics", "analytics", "dashboard", "report", "reports", "data", "dataset",
+    "analysis", "analyze", "trend", "trends", "performance", "efficiency",
+    
+    # Product/Entity terms
+    "product", "products", "item", "items", "customer", "customers", "client", "clients",
+    "supplier", "suppliers", "vendor", "vendors", "partner", "partners"
+]
+
+
 
 def classify_intent(query: str, use_llm_fallback: bool = True, use_kg: bool = False) -> Intent:
     text = (query or "").lower()

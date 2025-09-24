@@ -1,0 +1,97 @@
+graph TB
+    subgraph "Production Environment"
+        subgraph "Load Balancer Tier"
+            LB[Nginx Load Balancer<br/>SSL Termination<br/>Rate Limiting]
+        end
+        
+        subgraph "Frontend Tier"
+            FE1[Frontend Pod 1<br/>React App]
+            FE2[Frontend Pod 2<br/>React App]
+            FE3[Frontend Pod N<br/>React App]
+        end
+        
+        subgraph "Backend Tier"
+            BE1[Backend Pod 1<br/>FastAPI Service]
+            BE2[Backend Pod 2<br/>FastAPI Service]
+            BE3[Backend Pod N<br/>FastAPI Service]
+        end
+        
+        subgraph "Data Tier"
+            DB1[DuckDB Primary<br/>Analytics Database]
+            DB2[DuckDB Replica<br/>Read-Only Copy]
+            NEO[Neo4j Cluster<br/>Knowledge Graph]
+            VEC[Vector Store<br/>FAISS Index]
+        end
+        
+        subgraph "External Services"
+            LLM1[Ollama Service<br/>Local LLM]
+            LLM2[OpenAI API<br/>Cloud LLM]
+            LLM3[Perplexity API<br/>Alternative LLM]
+        end
+        
+        subgraph "Monitoring & Observability"
+            JAEGER[Jaeger Tracing<br/>Distributed Tracing]
+            PROM[Prometheus<br/>Metrics Collection]
+            GRAF[Grafana<br/>Dashboard]
+            ELK[ELK Stack<br/>Log Aggregation]
+        end
+        
+        subgraph "Storage"
+            PVC1[Persistent Volume 1<br/>Database Storage]
+            PVC2[Persistent Volume 2<br/>File Storage]
+            PVC3[Persistent Volume 3<br/>Log Storage]
+        end
+    end
+    
+    %% Load balancer connections
+    LB --> FE1
+    LB --> FE2
+    LB --> FE3
+    
+    %% Frontend to backend
+    FE1 --> BE1
+    FE2 --> BE2
+    FE3 --> BE3
+    
+    %% Backend to data
+    BE1 --> DB1
+    BE2 --> DB2
+    BE3 --> NEO
+    BE1 --> VEC
+    BE2 --> VEC
+    BE3 --> VEC
+    
+    %% Backend to external services
+    BE1 --> LLM1
+    BE2 --> LLM2
+    BE3 --> LLM3
+    
+    %% Monitoring connections
+    BE1 --> JAEGER
+    BE2 --> PROM
+    BE3 --> GRAF
+    BE1 --> ELK
+    
+    %% Storage connections
+    DB1 --> PVC1
+    DB2 --> PVC1
+    NEO --> PVC2
+    VEC --> PVC2
+    ELK --> PVC3
+    
+    %% Styling
+    classDef loadBalancer fill:#e3f2fd,stroke:#01579b,stroke-width:3px
+    classDef frontend fill:#e8f5e8,stroke:#1b5e20,stroke-width:2px
+    classDef backend fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    classDef data fill:#f3e5f5,stroke:#4a148c,stroke-width:2px
+    classDef external fill:#fce4ec,stroke:#880e4f,stroke-width:2px
+    classDef monitoring fill:#e0f2f1,stroke:#004d40,stroke-width:2px
+    classDef storage fill:#f1f8e9,stroke:#33691e,stroke-width:2px
+    
+    class LB loadBalancer
+    class FE1,FE2,FE3 frontend
+    class BE1,BE2,BE3 backend
+    class DB1,DB2,NEO,VEC data
+    class LLM1,LLM2,LLM3 external
+    class JAEGER,PROM,GRAF,ELK monitoring
+    class PVC1,PVC2,PVC3 storage

@@ -1,0 +1,18 @@
+graph LR
+    A[CSV Upload] --> B[AI Analysis]
+    B --> C[View Creation]
+    C --> D[Knowledge Graph]
+    
+    B --> E[Demo Schema<br/>Raw Data]
+    C --> F[Federation Schema<br/>Business Joins]
+    C --> G[Analytics Schema<br/>Metrics & KPIs]
+    C --> H[Semantic Schema<br/>Executive Views]
+    
+    classDef process fill:#e3f2fd,stroke:#1976d2,stroke-width:4px
+    classDef data fill:#f3e5f5,stroke:#7b1fa2,stroke-width:3px
+    
+    class A,B,C,D process
+    class E,F,G,H data
+
+
+

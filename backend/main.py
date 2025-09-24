@@ -625,13 +625,14 @@ async def enhanced_chat(
                 else:
                     req_logger.info("Chart intent detected but no data messages found and unable to fetch data automatically")
             
-            # Intent classification (duckdb/rag/hybrid)
+            # Intent classification (duckdb/rag/hybrid/public_llm)
             intent = "rag"
             try:
                 intent = classify_intent(query, use_llm_fallback=INTENT_USE_LLM_FALLBACK, use_kg=request.use_kg)
                 req_logger.info(f"Intent classified as: {intent}")
             except Exception as e:
                 req_logger.warning(f"Intent classification failed, defaulting to RAG: {e}")
+
 
             # If intent is duckdb or hybrid, we may need to run SQL via DuckDB
             duckdb_result = None
@@ -644,8 +645,9 @@ async def enhanced_chat(
                         # Check if DuckDB returned an error
                         if "error" in duckdb_result:
                             req_logger.error(f"DuckDB SQL error: {duckdb_result['error']}")
-                            # Return error response immediately for DuckDB-only queries
-                            if intent == "duckdb" and not request.use_context:
+                            
+                            # For DuckDB-only queries, return error immediately
+                            if intent == "duckdb":
                                 return {
                                     "status": "error",
                                     "request_id": request_id,
@@ -657,6 +659,7 @@ async def enhanced_chat(
                                         "intent": intent
                                     }
                                 }
+                            
                             # For hybrid queries, continue with RAG processing
                             duckdb_result = None
                         else:
@@ -679,7 +682,7 @@ async def enhanced_chat(
                 except Exception as e:
                     req_logger.error(f"DuckDB execution error: {e}")
                     # Return error response for DuckDB-only queries
-                    if intent == "duckdb" and not request.use_context:
+                    if intent == "duckdb":
                         return {
                             "status": "error",
                             "request_id": request_id,
@@ -709,6 +712,34 @@ async def enhanced_chat(
                         content_preview = result['content'][:500] + "..." if len(result['content']) > 500 else result['content']
                         req_logger.info(f"Content: {content_preview}")
                     req_logger.info(f"===== END OF RAG RETRIEVED DOCUMENTS =====")
+                    
+                    # Check if retrieved documents are actually relevant to the query
+                    is_relevant = retriever.is_relevant_to_query(query, ragresults, threshold=0.3)
+                    if ragresults and not is_relevant:
+                        req_logger.info(f"Retrieved documents not relevant to query, falling back to public LLM")
+                        
+                        # Use public LLM instead of retrieved documents
+                        try:
+                            # Use the same provider and model as the original request
+                            llm_service = LLMFactory.create_service(provider=provider, model=model)
+                            response = await llm_service.chat_completion(request.messages)
+                            
+                            return {
+                                "status": "success",
+                                "request_id": request_id,
+                                "response": {
+                                    "role": "assistant",
+                                    "content": response.get("content", ""),
+                                    "model": model,
+                                    "provider": provider,
+                                    "intent": "public_llm_fallback",
+                                    "sources": [],
+                                    "fallback_reason": "No relevant documents found in uploaded content"
+                                }
+                            }
+                        except Exception as e:
+                            req_logger.warning(f"Public LLM fallback failed: {e}")
+                            # Continue with normal flow
                     
                     # Create a system message with the retrieved context
                     context_content = "\n\n".join([f"{doc['metadata'].get('source', 'Vector Store')}\n{doc['content']}" for doc in ragresults])

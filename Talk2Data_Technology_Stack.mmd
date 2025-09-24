@@ -1,0 +1,106 @@
+graph TB
+    subgraph "Frontend Stack"
+        REACT[React 18.2.0]
+        VITE[Vite 4.4.0]
+        MUI[Material-UI 5.14.0]
+        CHART[Chart.js 4.4.0]
+        MERMAID[Mermaid 10.4.0]
+        AXIOS[Axios 1.5.0]
+    end
+    
+    subgraph "Backend Stack"
+        FASTAPI[FastAPI 0.103.0]
+        PYTHON[Python 3.12.0]
+        UVICORN[Uvicorn 0.23.0]
+        PYDANTIC[Pydantic 2.4.0]
+        ASYNCIO[AsyncIO]
+    end
+    
+    subgraph "AI/ML Stack"
+        OLLAMA[Ollama Local LLM]
+        OPENAI[OpenAI GPT-4o]
+        PERPLEXITY[Perplexity AI]
+        TRANSFORMERS[Sentence Transformers]
+        FAISS[FAISS Vector Store]
+        LANGCHAIN[LangChain]
+    end
+    
+    subgraph "Data Stack"
+        DUCKDB[DuckDB 0.9.0]
+        NEO4J[Neo4j 5.0+]
+        PANDAS[Pandas 2.0+]
+        SQLITE[SQLite 3.40+]
+    end
+    
+    subgraph "Infrastructure"
+        DOCKER[Docker 20.10+]
+        K8S[Kubernetes 1.24+]
+        NGINX[Nginx]
+        TELEMETRY[OpenTelemetry]
+        JAEGER[Jaeger]
+    end
+    
+    subgraph "Security & Compliance"
+        AUTH[Authentication]
+        ENCRYPT[Encryption]
+        AUDIT[Audit Logging]
+        COMPLIANCE[GDPR/SOX/HIPAA]
+    end
+    
+    %% Frontend connections
+    REACT --> VITE
+    REACT --> MUI
+    REACT --> CHART
+    REACT --> MERMAID
+    REACT --> AXIOS
+    
+    %% Backend connections
+    FASTAPI --> PYTHON
+    FASTAPI --> UVICORN
+    FASTAPI --> PYDANTIC
+    FASTAPI --> ASYNCIO
+    
+    %% AI/ML connections
+    FASTAPI --> OLLAMA
+    FASTAPI --> OPENAI
+    FASTAPI --> PERPLEXITY
+    FASTAPI --> TRANSFORMERS
+    FASTAPI --> FAISS
+    FASTAPI --> LANGCHAIN
+    
+    %% Data connections
+    FASTAPI --> DUCKDB
+    FASTAPI --> NEO4J
+    FASTAPI --> PANDAS
+    FASTAPI --> SQLITE
+    
+    %% Infrastructure connections
+    FASTAPI --> DOCKER
+    FASTAPI --> K8S
+    FASTAPI --> NGINX
+    FASTAPI --> TELEMETRY
+    TELEMETRY --> JAEGER
+    
+    %% Security connections
+    FASTAPI --> AUTH
+    FASTAPI --> ENCRYPT
+    FASTAPI --> AUDIT
+    FASTAPI --> COMPLIANCE
+    
+    %% Frontend to Backend
+    AXIOS --> FASTAPI
+    
+    %% Styling
+    classDef frontend fill:#e3f2fd,stroke:#01579b,stroke-width:2px
+    classDef backend fill:#e8f5e8,stroke:#1b5e20,stroke-width:2px
+    classDef ai fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    classDef data fill:#f3e5f5,stroke:#4a148c,stroke-width:2px
+    classDef infra fill:#fce4ec,stroke:#880e4f,stroke-width:2px
+    classDef security fill:#e0f2f1,stroke:#004d40,stroke-width:2px
+    
+    class REACT,VITE,MUI,CHART,MERMAID,AXIOS frontend
+    class FASTAPI,PYTHON,UVICORN,PYDANTIC,ASYNCIO backend
+    class OLLAMA,OPENAI,PERPLEXITY,TRANSFORMERS,FAISS,LANGCHAIN ai
+    class DUCKDB,NEO4J,PANDAS,SQLITE data
+    class DOCKER,K8S,NGINX,TELEMETRY,JAEGER infra
+    class AUTH,ENCRYPT,AUDIT,COMPLIANCE security

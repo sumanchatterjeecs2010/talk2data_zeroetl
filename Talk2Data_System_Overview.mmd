@@ -1,0 +1,117 @@
+graph TB
+    subgraph "User Layer"
+        U[Business Users]
+        A[Data Analysts]
+        M[Executives]
+    end
+    
+    subgraph "Frontend Layer"
+        UI[React Frontend]
+        CHAT[Chat Interface]
+        UPLOAD[File Upload]
+        VIZ[Visualizations]
+        PROGRESS[Progress Indicators]
+    end
+    
+    subgraph "API Gateway"
+        API[FastAPI Backend]
+        AUTH[Authentication]
+        ROUTE[Request Routing]
+        VALID[Validation]
+    end
+    
+    subgraph "Processing Layer"
+        INTENT[Intent Classifier]
+        RAG[RAG Engine]
+        ZEROETL[ZeroETL Pipeline]
+        LLM[LLM Factory]
+        SQL[SQL Generator]
+    end
+    
+    subgraph "Data Layer"
+        DUCKDB[(DuckDB<br/>Analytics DB)]
+        NEO4J[(Neo4j<br/>Knowledge Graph)]
+        VECTOR[(FAISS<br/>Vector Store)]
+        FILES[File Storage]
+    end
+    
+    subgraph "External Services"
+        OLLAMA[Ollama Local LLM]
+        OPENAI[OpenAI GPT-4o]
+        PERPLEXITY[Perplexity AI]
+    end
+    
+    subgraph "Monitoring"
+        TRACE[OpenTelemetry]
+        JAEGER[Jaeger Dashboard]
+        LOGS[Centralized Logging]
+    end
+    
+    %% User interactions
+    U --> UI
+    A --> UI
+    M --> UI
+    
+    %% Frontend components
+    UI --> CHAT
+    UI --> UPLOAD
+    UI --> VIZ
+    UI --> PROGRESS
+    
+    %% API flow
+    CHAT --> API
+    UPLOAD --> API
+    VIZ --> API
+    PROGRESS --> API
+    
+    %% Backend processing
+    API --> AUTH
+    API --> ROUTE
+    API --> VALID
+    
+    %% Processing routing
+    ROUTE --> INTENT
+    ROUTE --> RAG
+    ROUTE --> ZEROETL
+    
+    %% AI processing
+    INTENT --> LLM
+    RAG --> LLM
+    ZEROETL --> LLM
+    INTENT --> SQL
+    
+    %% LLM providers
+    LLM --> OLLAMA
+    LLM --> OPENAI
+    LLM --> PERPLEXITY
+    
+    %% Data access
+    RAG --> VECTOR
+    RAG --> FILES
+    ZEROETL --> DUCKDB
+    ZEROETL --> NEO4J
+    INTENT --> DUCKDB
+    INTENT --> NEO4J
+    SQL --> DUCKDB
+    
+    %% Monitoring
+    API --> TRACE
+    TRACE --> JAEGER
+    API --> LOGS
+    
+    %% Styling
+    classDef userLayer fill:#e1f5fe,stroke:#01579b,stroke-width:2px
+    classDef frontendLayer fill:#f3e5f5,stroke:#4a148c,stroke-width:2px
+    classDef apiLayer fill:#e8f5e8,stroke:#1b5e20,stroke-width:2px
+    classDef processingLayer fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    classDef dataLayer fill:#fce4ec,stroke:#880e4f,stroke-width:2px
+    classDef externalLayer fill:#f1f8e9,stroke:#33691e,stroke-width:2px
+    classDef monitoringLayer fill:#e0f2f1,stroke:#004d40,stroke-width:2px
+    
+    class U,A,M userLayer
+    class UI,CHAT,UPLOAD,VIZ,PROGRESS frontendLayer
+    class API,AUTH,ROUTE,VALID apiLayer
+    class INTENT,RAG,ZEROETL,LLM,SQL processingLayer
+    class DUCKDB,NEO4J,VECTOR,FILES dataLayer
+    class OLLAMA,OPENAI,PERPLEXITY externalLayer
+    class TRACE,JAEGER,LOGS monitoringLayer

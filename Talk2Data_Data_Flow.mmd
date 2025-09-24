@@ -1,0 +1,46 @@
+sequenceDiagram
+    participant U as User
+    participant F as Frontend
+    participant B as Backend
+    participant I as Intent Classifier
+    participant R as RAG Engine
+    participant D as DuckDB
+    participant N as Neo4j
+    participant L as LLM Service
+    participant V as Vector Store
+    
+    U->>F: Natural Language Query
+    F->>B: HTTP Request
+    B->>I: Classify Intent
+    
+    I->>N: Get Business Context
+    N-->>I: Context Data
+    
+    alt DuckDB Query (Structured Data)
+        I->>D: Generate SQL Query
+        D-->>I: Query Results
+        I->>L: Format Response with Data
+        L-->>I: AI-Enhanced Response
+    else RAG Query (Document Search)
+        I->>R: Document Search Request
+        R->>V: Vector Similarity Search
+        V-->>R: Relevant Documents
+        R-->>I: Document Context
+        I->>L: Generate Response with Context
+        L-->>I: AI Response
+    else Hybrid Query (Combined)
+        I->>D: Data Query
+        I->>R: Document Search
+        D-->>I: Structured Data Results
+        R->>V: Vector Search
+        V-->>R: Document Context
+        R-->>I: Document Results
+        I->>L: Combined Response Generation
+        L-->>I: Integrated AI Response
+    end
+    
+    I-->>B: Formatted Response
+    B-->>F: JSON Response with Metadata
+    F-->>U: Rich UI Display (Charts/Tables/Text)
+    
+    Note over U,V: Real-time processing with sub-second response times

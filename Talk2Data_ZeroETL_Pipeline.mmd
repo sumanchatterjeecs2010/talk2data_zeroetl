@@ -1,0 +1,72 @@
+graph LR
+    subgraph "ZeroETL Processing Pipeline"
+        A[CSV Upload] --> B[Structure Analysis]
+        B --> C[Entity Extraction]
+        C --> D[View Creation]
+        D --> E[Knowledge Graph Update]
+    end
+    
+    subgraph "Data Schema Layers"
+        F[Demo Schema<br/>Raw Data Views]
+        G[Federation Schema<br/>Cross-Source Joins]
+        H[Analytics Schema<br/>Aggregated Metrics]
+        I[Semantic Schema<br/>Business KPIs]
+    end
+    
+    subgraph "Knowledge Graph"
+        J[Neo4j Entities]
+        K[Business Relationships]
+        L[Context Awareness]
+    end
+    
+    subgraph "AI Processing"
+        M[LLM Analysis]
+        N[Business Domain Detection]
+        O[Entity Recognition]
+        P[Relationship Mapping]
+    end
+    
+    %% Pipeline flow
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    
+    %% Data layer creation
+    B --> F
+    C --> G
+    D --> H
+    D --> I
+    
+    %% Knowledge graph updates
+    E --> J
+    E --> K
+    E --> L
+    
+    %% AI processing
+    B --> M
+    M --> N
+    C --> O
+    O --> P
+    
+    %% AI to data flow
+    N --> F
+    O --> G
+    P --> H
+    P --> I
+    
+    %% AI to knowledge graph
+    N --> J
+    O --> K
+    P --> L
+    
+    %% Styling
+    classDef pipeline fill:#e3f2fd,stroke:#01579b,stroke-width:3px
+    classDef dataLayer fill:#f3e5f5,stroke:#4a148c,stroke-width:2px
+    classDef knowledgeGraph fill:#e8f5e8,stroke:#1b5e20,stroke-width:2px
+    classDef aiProcessing fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    
+    class A,B,C,D,E pipeline
+    class F,G,H,I dataLayer
+    class J,K,L knowledgeGraph
+    class M,N,O,P aiProcessing

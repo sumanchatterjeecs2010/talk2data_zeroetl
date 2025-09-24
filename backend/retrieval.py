@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import List, Dict, Any
 from langchain_community.vectorstores import FAISS
 from langchain_community.embeddings import HuggingFaceEmbeddings
-from sentence_transformers import CrossEncoder
+# CrossEncoder import removed - using vector similarity scores directly
 from dotenv import load_dotenv
 import os
 import sys
@@ -84,13 +84,65 @@ class DocumentRetriever:
             encode_kwargs={'normalize_embeddings': True}
         )
         
-        # Initialize reranker model
-        self.reranker = CrossEncoder('cross-encoder/ms-marco-MiniLM-L-6-v2', device=self.device)
+        # Cross-encoder reranker disabled for reliability
+        # Using vector similarity scores directly instead
+        self.reranker = None
     
     def set_neo4j_service(self, neo4j_service):
         """Set the Neo4j service for entity-aware retrieval."""
         self.neo4j_service = neo4j_service
         logger.info("Connected Neo4j service to DocumentRetriever for entity-aware retrieval")
+    
+    def is_relevant_to_query(self, query: str, documents: List[Dict[str, Any]], threshold: float = 0.3) -> bool:
+        """
+        Check if retrieved documents are relevant to the query using vector similarity scores.
+        Returns True if at least one document is above the relevance threshold.
+        
+        Args:
+            query (str): The search query
+            documents (List[Dict[str, Any]]): Retrieved documents with their content
+            threshold (float): Minimum relevance score threshold (not used for vector scores)
+            
+        Returns:
+            bool: True if documents are relevant, False otherwise
+        """
+        if not documents:
+            logger.info("No documents provided for relevance check")
+            return False
+        
+        try:
+            # Use vector similarity scores directly (cross-encoder disabled for reliability)
+            vector_scores = [doc.get('score', 0) for doc in documents]
+            max_vector_score = max(vector_scores) if vector_scores else 0
+            avg_vector_score = sum(vector_scores) / len(vector_scores) if vector_scores else 0
+            
+            logger.info(f"Vector similarity scores - Max: {max_vector_score:.4f}, Avg: {avg_vector_score:.4f}")
+            
+            # For L2 distance scores, use a low threshold since lower distance = more similar
+            # L2 distance range: 0 (identical) to ∞ (completely different)
+            # For normalized embeddings, typical ranges:
+            # - <0.5: Very similar (high relevance)
+            # - 0.5-1.0: Somewhat similar (moderate relevance)  
+            # - 1.0-2.0: Not very similar (low relevance)
+            # - >2.0: Very different (irrelevant)
+            vector_threshold = 1.0  # L2 distance threshold - lower distance = more relevant
+            
+            # Consider relevant if max vector score is BELOW the threshold (lower distance = more similar)
+            is_relevant = max_vector_score <= vector_threshold
+            
+            if is_relevant:
+                logger.info(f"Documents are relevant based on vector scores (max: {max_vector_score:.4f})")
+            else:
+                logger.info(f"Documents are not relevant based on vector scores (max: {max_vector_score:.4f})")
+            
+            return is_relevant
+            
+        except Exception as e:
+            logger.error(f"Error in vector similarity relevance check: {str(e)}")
+            # If we can't determine relevance, assume documents are relevant
+            # to avoid blocking valid queries when the scoring mechanism fails
+            logger.warning("Unable to determine relevance, assuming documents are relevant to avoid blocking valid queries")
+            return True
     
     def load_documents(self) -> List[Dict[str, Any]]:
         """
@@ -281,16 +333,14 @@ class DocumentRetriever:
             documents = [doc.page_content for doc, _ in results]
             doc_metadata = [doc.metadata for doc, _ in results]
             
-            # Create query-document pairs for reranking
-            pairs = [[query, doc] for doc in documents]
+            # Use original vector similarity scores (cross-encoder disabled for reliability)
+            # Extract original scores from the search results
+            original_scores = [score for _, score in results]
             
-            # Rerank with cross-encoder
-            rerank_scores = self.reranker.predict(pairs)
+            # Create document-score pairs using original vector scores
+            doc_score_pairs = list(zip(documents, doc_metadata, original_scores))
             
-            # Create document-score pairs
-            doc_score_pairs = list(zip(documents, doc_metadata, rerank_scores))
-            
-            # Sort by reranker score (higher is better)
+            # Sort by original vector score (higher is better)
             doc_score_pairs.sort(key=lambda x: x[2], reverse=True)
             
             # Add document source diversity

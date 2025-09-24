@@ -8,10 +8,9 @@ if (Test-Path "t2d-venv-3.12\Scripts\Activate.ps1") {
     .\t2d-venv-3.12\Scripts\Activate.ps1
 }
 
-# Set Python path to include both backend and project root
-$backendDir = Get-Location
-$projectRoot = $backendDir.Parent
-$env:PYTHONPATH = "$projectRoot;$backendDir"
+# Set Python path to include backend directory
+$backendDir = Join-Path (Get-Location) "backend"
+$env:PYTHONPATH = $backendDir
 
 # Initialize conda if available, install if not present
 Write-Host "Checking for conda installation..."
@@ -85,6 +84,9 @@ try {
     exit 1
 }
 
+# Check if conda is available
+$condaAvailable = Test-Path $condaPath
+
 # Install faiss-cpu using the best available method
 Write-Host "Installing faiss-cpu..."
 if ($condaAvailable) {
@@ -108,13 +110,12 @@ if ($condaAvailable) {
 # Install requirements in the virtual environment
 Write-Host "Installing requirements in virtual environment..."
 $venvPython = ".\t2d-venv-3.12\Scripts\python.exe"
-$venvPip = ".\t2d-venv-3.12\Scripts\pip.exe"
 
 # Upgrade pip first
 & $venvPython -m pip install --upgrade pip
 
-# Install requirements using the virtual environment's pip
-& $venvPip install -r backend/requirements.txt
+# Install requirements using the virtual environment's Python
+& $venvPython -m pip install -r backend/requirements.txt
 
 # Create necessary directories
 Write-Host "Creating necessary directories..."
@@ -145,11 +146,19 @@ if ($portInUse) {
 # Start the server
 Write-Host "Starting backend server..."
 try {
-    # Use the virtual environment's Python to run uvicorn
-    # Only watch the backend directory for Python file changes, not the entire project
-    # Batch multiple file changes together with a 2-second delay to prevent rapid restarts
-    & $venvPython -m uvicorn backend.main:app --reload --reload-dir backend --reload-include "*.py" --reload-delay 2 --host 0.0.0.0 --port 8000
+    # Change to backend directory and run uvicorn from there
+    Push-Location $backendDir
+    
+    # Use the virtual environment's Python to run uvicorn (use relative path from backend)
+    $venvPythonRelative = "..\t2d-venv-3.12\Scripts\python.exe"
+    
+    # Run uvicorn with proper arguments
+    Write-Host "Running: $venvPythonRelative -m uvicorn main:app --reload --host 0.0.0.0 --port 8000"
+    & $venvPythonRelative -m uvicorn main:app --reload --host 0.0.0.0 --port 8000
 } catch {
     Write-Host "Error starting server: $_"
+    Pop-Location
     exit 1
+} finally {
+    Pop-Location
 }

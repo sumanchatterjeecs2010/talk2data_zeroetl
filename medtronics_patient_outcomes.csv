@@ -1,0 +1,21 @@
+patient_id,device_id,procedure_id,hospital_id,patient_age,patient_gender,procedure_date,device_performance_score,patient_satisfaction,complication_type,recovery_time_days,insurance_type,procedure_cost_usd
+P-001,D-1001,1001,1,65,Male,2024-01-15,9.2,Excellent,None,3,Medicare,45000
+P-002,D-2001,1002,1,42,Female,2024-02-10,8.8,Good,Minor,5,Private,38000
+P-003,D-3001,1003,2,58,Male,2024-02-20,7.1,Fair,Device Malfunction,12,Medicaid,52000
+P-004,D-1001,1004,1,71,Female,2024-03-05,9.5,Excellent,None,2,Medicare,45000
+P-005,D-2001,1005,2,35,Male,2024-03-12,8.9,Good,None,4,Private,38000
+P-006,D-3001,1006,1,62,Female,2024-03-18,8.3,Good,Minor,6,Medicare,52000
+P-007,D-1001,1007,2,68,Male,2024-03-25,9.1,Excellent,None,3,Private,45000
+P-008,D-2001,1008,1,45,Female,2024-04-02,8.6,Good,None,5,Medicaid,38000
+P-009,D-3001,1009,2,55,Male,2024-04-08,7.8,Fair,Minor,8,Medicare,52000
+P-010,D-1001,1010,1,73,Female,2024-04-15,9.3,Excellent,None,2,Private,45000
+P-011,D-2001,1011,2,38,Male,2024-04-22,8.7,Good,None,4,Medicare,38000
+P-012,D-3001,1012,1,60,Female,2024-04-29,8.4,Good,Minor,7,Medicaid,52000
+P-013,D-1001,1013,2,66,Male,2024-05-06,9.0,Excellent,None,3,Private,45000
+P-014,D-2001,1014,1,41,Female,2024-05-13,8.5,Good,None,5,Medicare,38000
+P-015,D-3001,1015,2,57,Male,2024-05-20,7.9,Fair,Device Malfunction,10,Medicaid,52000
+P-016,D-1001,1016,1,69,Female,2024-05-27,9.4,Excellent,None,2,Private,45000
+P-017,D-2001,1017,2,44,Male,2024-06-03,8.8,Good,None,4,Medicare,38000
+P-018,D-3001,1018,1,61,Female,2024-06-10,8.2,Good,Minor,6,Medicaid,52000
+P-019,D-1001,1019,2,67,Male,2024-06-17,9.2,Excellent,None,3,Private,45000
+P-020,D-2001,1020,1,39,Female,2024-06-24,8.9,Good,None,5,Medicare,38000
